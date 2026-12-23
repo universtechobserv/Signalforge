@@ -1,5 +1,22 @@
-data/
-sessions/
-progress.json
-PROGRESS.md
+# Python and tooling
+.venv/
+venv/
 __pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Personal: never committed (progress, sessions, plan files and CV are mounted at run time)
+/data/
+sessions/
+PROGRESS.md
+progress.json
+Claude_project_Plan/
+*.docx
+
+# Secrets
+.env
+.env.*
+*.kubeconfig

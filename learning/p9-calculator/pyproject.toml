@@ -1,0 +1,17 @@
+# The project's ID card: name, Python version, what it depends on, how to run it.
+[project]
+name = "p9-calculator"
+version = "0.1.0"
+description = "Calculator v2: parse numbers and calculate, with clear errors instead of crashes"
+requires-python = ">=3.12"
+dependencies = []                 # libraries the code needs to RUN (none: only the standard library)
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]               # libraries only needed while DEVELOPING
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

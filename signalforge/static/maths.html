@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignalForge Maths</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f6f3; --surface: #fcfcfb; --raised: #ffffff; --ink: #0b0b0b; --ink-2: #4a4945; --muted: #6f6d68;
+  --line: #e1e0d9; --ring: rgba(11,11,11,.10); --wash: rgba(11,11,11,.04);
+  --accent: #2a78d6; --accent-ink: #ffffff; --accent-wash: rgba(42,120,214,.10);
+  --good: #0ca30c; --good-text: #006300; --warning: #fab219; --critical: #d03b3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --raised: #222220; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #989690;
+    --line: #2c2c2a; --ring: rgba(255,255,255,.10); --wash: rgba(255,255,255,.05);
+    --accent: #3987e5; --accent-wash: rgba(57,135,229,.16); --good-text: #0ca30c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --raised: #222220; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #989690;
+  --line: #2c2c2a; --ring: rgba(255,255,255,.10); --wash: rgba(255,255,255,.05);
+  --accent: #3987e5; --accent-wash: rgba(57,135,229,.16); --good-text: #0ca30c;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+button, input, textarea, select { font: inherit; color: inherit; }
+code, .mono { font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; }
+
+.app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 20px; background: var(--surface); box-shadow: 0 1px 0 var(--line); }
+header h1 { font-size: 17px; margin: 0; font-weight: 700; }
+header .sub { color: var(--muted); font-size: 13px; }
+.spacer { flex: 1; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ring); font-size: 13px; color: var(--ink-2); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.dot.ok { background: var(--good); } .dot.bad { background: var(--critical); }
+select { background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; max-width: 220px; }
+
+.body { display: grid; grid-template-columns: 270px minmax(0, 1fr) 380px; min-height: 0; }
+nav { overflow: auto; padding: 14px 10px 30px 14px; border-right: 1px solid var(--line); background: var(--surface); }
+main { overflow: auto; padding: 18px 22px 40px; }
+aside { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; border-left: 1px solid var(--line); background: var(--surface); }
+
+.overall { font-size: 13px; color: var(--ink-2); margin: 0 4px 12px; }
+.bar { height: 6px; border-radius: 3px; background: var(--wash); box-shadow: inset 0 0 0 1px var(--ring); margin-top: 6px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--good); border-radius: 3px; }
+.stage { margin-bottom: 12px; }
+.stage h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 4px 4px; font-weight: 600; }
+.stage h3 span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.lesson-btn { display: flex; gap: 8px; align-items: flex-start; width: 100%; text-align: left; border: 0; background: none; padding: 6px 8px; border-radius: 6px; cursor: pointer; color: var(--ink-2); font-size: 14px; line-height: 1.35; }
+.lesson-btn:hover { background: var(--wash); }
+.lesson-btn.active { background: var(--accent-wash); color: var(--ink); font-weight: 600; }
+.lesson-btn svg { flex: none; margin-top: 2px; }
+
+.card { background: var(--raised); border-radius: 10px; box-shadow: 0 0 0 1px var(--ring); padding: 18px 20px; margin-bottom: 16px; max-width: 860px; }
+.eyebrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+h2 { font-size: 22px; margin: 0 0 10px; line-height: 1.25; }
+.explain p { margin: 0 0 10px; }
+.example { background: var(--accent-wash); border-radius: 8px; padding: 10px 14px; margin-top: 12px; }
+.example b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); margin-bottom: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.btn { border: 0; border-radius: 7px; padding: 7px 14px; cursor: pointer; background: var(--wash); box-shadow: inset 0 0 0 1px var(--ring); color: var(--ink); }
+.btn:hover { background: var(--accent-wash); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: none; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .5; cursor: default; }
+
+.tag { font-size: 11px; font-weight: 700; letter-spacing: .05em; padding: 1px 7px; border-radius: 4px; background: var(--wash); box-shadow: inset 0 0 0 1px var(--ring); color: var(--ink-2); }
+.prompt { white-space: pre-wrap; margin: 8px 0 14px; font-size: 15px; }
+.prompt .mono, .prompt { overflow-wrap: anywhere; }
+.part { padding: 10px 0; border-top: 1px solid var(--line); }
+.part label { display: block; font-weight: 600; margin-bottom: 6px; }
+.inputs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.inputs input { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 6px 9px; }
+.inputs input.value { width: 150px; } .inputs input.unit { width: 120px; }
+.result { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; margin-top: 6px; color: var(--ink-2); }
+.result svg { flex: none; margin-top: 2px; }
+textarea { width: 100%; min-height: 90px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; resize: vertical; }
+.hint-line { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.solution ol { margin: 6px 0 0; padding-left: 22px; } .solution li { margin-bottom: 4px; }
+.streak { font-size: 13px; color: var(--ink-2); }
+.banner { padding: 10px 14px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--good); margin-top: 12px; }
+
+aside .head { padding: 12px 16px 8px; border-bottom: 1px solid var(--line); }
+aside .head h2 { font-size: 15px; margin: 0; }
+aside .head p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.chat { overflow: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+.msg { padding: 9px 12px; border-radius: 10px; max-width: 95%; overflow-wrap: anywhere; font-size: 14.5px; }
+.msg.user { align-self: flex-end; background: var(--accent-wash); }
+.msg.assistant { align-self: flex-start; background: var(--wash); box-shadow: inset 0 0 0 1px var(--ring); }
+.msg p { margin: 0 0 6px; } .msg p:last-child { margin: 0; } .msg ul { margin: 4px 0; padding-left: 18px; }
+.msg.pending::after { content: "▍"; animation: blink 1s steps(2) infinite; color: var(--muted); }
+@keyframes blink { 50% { opacity: 0; } }
+.compose { padding: 10px 12px 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.compose .quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.compose .quick .btn { padding: 4px 10px; font-size: 13px; }
+.compose form { display: flex; gap: 8px; }
+.compose input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--page); border-radius: 7px; padding: 7px 10px; }
+.empty { color: var(--muted); font-size: 14px; }
+
+@media (max-width: 1100px) {
+  .body { grid-template-columns: 240px minmax(0, 1fr); }
+  aside { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); min-height: 420px; }
+  .app { height: auto; } .body { min-height: 0; } nav, main { overflow: visible; }
+}
+@media (max-width: 720px) {
+  .body { grid-template-columns: minmax(0, 1fr); }
+  nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 280px; overflow: auto; }
+  main { padding: 14px 16px 30px; } header { padding: 10px 16px; }
+  .inputs input.value, .inputs input.unit { width: 46%; }
+}
+@media (prefers-reduced-motion: reduce) { .msg.pending::after { animation: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><h1>SignalForge Maths</h1><div class="sub">Class 10 to SRE maths, one observability problem at a time</div></div>
+    <span class="spacer"></span>
+    <button class="btn primary" id="continue">Continue learning</button>
+    <span class="chip" id="ollama"><span class="dot"></span><span id="ollama-text">Checking Ollama…</span></span>
+    <select id="model" aria-label="Tutor model" hidden></select>
+  </header>
+
+  <div class="body">
+    <nav aria-label="Lessons">
+      <div class="overall" id="overall"></div>
+      <div id="stages"></div>
+    </nav>
+
+    <main>
+      <section class="card" id="lesson-card"><div class="empty">Loading lessons…</div></section>
+      <section class="card" id="practice-card" hidden>
+        <div class="eyebrow"><span class="tag" id="synthetic" title="Generated practice data, not real readings">SYNTHETIC</span><span>Practice: try it yourself first</span><span class="spacer"></span><span class="streak" id="streak"></span></div>
+        <div class="prompt" id="prompt"></div>
+        <div id="parts"></div>
+        <div style="margin-top:12px">
+          <label for="working" style="font-weight:600">Your working</label>
+          <textarea id="working" placeholder="Write each step: formula, then numbers, then units. The tutor reads this when you ask for a hint or a review."></textarea>
+          <div class="hint-line">Type a number and its unit, e.g. 120 and req/s. You can also type "120 req/s" in the number box.</div>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="check">Check answers</button>
+          <button class="btn" id="hint">Hint (tutor)</button>
+          <button class="btn" id="review">Review my working (tutor)</button>
+          <button class="btn" id="solution">Show solution</button>
+          <button class="btn" id="next">New problem</button>
+        </div>
+        <div id="feedback"></div>
+      </section>
+    </main>
+
+    <aside aria-label="Tutor">
+      <div class="head"><h2>Tutor</h2><p>Runs on your local Ollama model. It can make mistakes: the grader decides what's correct.</p></div>
+      <div class="chat" id="chat" aria-live="polite"><div class="empty">Ask anything about this lesson. Try "Why do we divide by Δt?"</div></div>
+      <div class="compose">
+        <div class="quick">
+          <button class="btn" data-mode="explain">Explain differently</button>
+          <button class="btn" data-ask="Give me one more worked example with different numbers.">Another example</button>
+          <button class="btn" data-ask="Where is this used in real observability work?">Where is this used?</button>
+        </div>
+        <form id="ask-form"><input id="ask" placeholder="Ask the tutor…" autocomplete="off"><button class="btn primary" type="submit">Send</button></form>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const ICON = {
+  mastered: '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--good)"/><path d="M4.6 8.2l2.3 2.3 4.5-4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  started: '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="var(--accent)" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="var(--accent)"/></svg>',
+  todo: '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="var(--muted)" stroke-width="1.6"/></svg>',
+  right: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--good)"/><path d="M4.6 8.2l2.3 2.3 4.5-4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  wrong: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--critical)"/><path d="M5.3 5.3l5.4 5.4M10.7 5.3l-5.4 5.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  partial: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l7.4 13.4H.6z" fill="var(--warning)"/><path d="M8 6v4M8 12v.2" stroke="#0b0b0b" stroke-width="1.7" stroke-linecap="round"/></svg>',
+};
+const $ = (id) => document.getElementById(id);
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') n.className = v; else if (k === 'html') n.innerHTML = v;
+    else if (k === 'dataset') Object.assign(n.dataset, v); else if (k.includes('-')) n.setAttribute(k, v); else n[k] = v;
+  }
+  n.append(...kids.filter(k => k !== null && k !== undefined));
+  return n;
+}
+const esc = (s) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Small local models write LaTeX even when asked not to. Turn the common pieces into plain symbols.
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', 'n': 'ⁿ' };
+const SYMBOLS = { Delta: 'Δ', delta: 'δ', times: '×', div: '÷', cdot: '·', approx: '≈', le: '≤', leq: '≤', ge: '≥', geq: '≥',
+  ne: '≠', neq: '≠', lambda: 'λ', mu: 'μ', sigma: 'σ', rho: 'ρ', pi: 'π', infty: '∞', to: '→', rightarrow: '→', pm: '±', sum: 'Σ', quad: ' ', '%': '%', ',': ' ' };
+const OPERATORS = new Set(['times', 'div', 'cdot', 'approx', 'le', 'leq', 'ge', 'geq', 'ne', 'neq', 'to', 'rightarrow', 'pm', 'quad']);
+function delatex(s) {
+  let prev;
+  do {
+    prev = s;
+    s = s.replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1) / ($2)')
+         .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)')
+         .replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, '$1');
+  } while (s !== prev);
+  return s.replace(/\\left|\\right/g, '')
+    // LaTeX treats the space after a command as a separator: drop it after letters (\Delta R → ΔR), keep it after operators.
+    .replace(/\\([A-Za-z]+|%|,)( ?)/g, (m, name, sp) => (SYMBOLS[name] ?? name) + (/^[A-Za-z]+$/.test(name) && !OPERATORS.has(name) ? '' : sp))
+    .replace(/\^\{([0-9n-]+)\}|\^([0-9n])/g, (m, a, b) => [...(a ?? b)].map(c => SUP[c] ?? c).join(''))
+    .replace(/_\{([^{}]*)\}/g, '$1')
+    .replace(/\$\$?/g, '');
+}
+// Tiny, safe markdown: escape everything first, then allow **bold**, *italic*, `code`, bullets and paragraphs.
+function md(text) {
+  const blocks = esc(delatex(text)).split(/\n{2,}/);
+  return blocks.map(b => {
+    const lines = b.split('\n');
+    const inline = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*?)\*/g, '$1<i>$2</i>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+    if (lines.every(l => /^\s*([-*•]|\d+\.)\s+/.test(l))) return '<ul>' + lines.map(l => `<li>${inline(l.replace(/^\s*([-*•]|\d+\.)\s+/, ''))}</li>`).join('') + '</ul>';
+    return `<p>${lines.map(inline).join('<br>')}</p>`;
+  }).join('');
+}
+async function api(path, body) {
+  const res = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
+  return res.json();
+}
+
+const state = { cur: null, lesson: null, problem: null, history: [], busy: false };
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+function lessonsFlat() { return state.cur.stages.flatMap(s => s.lessons); }
+function statusOf(l) { const p = l.progress; return p?.mastered ? 'mastered' : p?.attempted ? 'started' : 'todo'; }
+
+function renderNav() {
+  const c = state.cur;
+  $('overall').replaceChildren(el('div', { textContent: `${c.mastered} of ${c.total} lessons mastered` }),
+    el('div', { class: 'bar', html: `<i style="width:${(100 * c.mastered / c.total).toFixed(1)}%"></i>` }));
+  $('stages').replaceChildren(...c.stages.map(s => el('div', { class: 'stage' },
+    el('h3', { html: `Stage ${s.stage}: ${esc(s.title)} <span>· ${esc(s.level)}</span>` }),
+    ...s.lessons.map(l => {
+      const st = statusOf(l);
+      const label = { mastered: 'mastered', started: 'in progress', todo: 'not started' }[st];
+      return el('button', { class: 'lesson-btn' + (state.lesson?.id === l.id ? ' active' : ''), html: ICON[st], title: label,
+        onclick: () => openLesson(l.id), 'aria-label': `${l.title}, ${label}` }, el('span', { textContent: l.title }));
+    }))));
+}
+
+function renderLesson(l) {
+  const card = $('lesson-card');
+  card.replaceChildren(
+    el('div', { class: 'eyebrow' }, el('span', { textContent: `Stage ${l.stage}` }), el('span', { class: 'chip', textContent: l.level }),
+      el('span', { textContent: `Used in SignalForge sessions ${l.sessions}` })),
+    el('h2', { textContent: l.title }),
+    el('div', { class: 'explain', html: l.explain.split('\n\n').map(p => `<p>${esc(p)}</p>`).join('') }),
+    el('div', { class: 'example' }, el('b', { textContent: 'Worked example' }), el('div', { textContent: l.example })));
+}
+
+function streakText(l) {
+  const p = l.progress;
+  if (p?.mastered) return `Mastered · ${p.solved} solved`;
+  return `Streak ${p?.streak || 0} of ${state.cur.mastery_streak} to master`;
+}
+
+async function openLesson(id) {
+  state.lesson = lessonsFlat().find(l => l.id === id);
+  store.set('sf-lesson', id);
+  state.history = [];
+  $('chat').replaceChildren(el('div', { class: 'empty', textContent: `Ask anything about “${state.lesson.title}”.` }));
+  renderNav(); renderLesson(state.lesson);
+  await newProblem();
+  $('main-top')?.scrollIntoView();
+}
+
+async function newProblem() {
+  state.problem = await api(`/api/problem?lesson=${state.lesson.id}`);
+  $('practice-card').hidden = false;
+  $('prompt').textContent = state.problem.prompt;
+  $('synthetic').title = `Generated practice data, not real readings (seed ${state.problem.seed})`;
+  $('streak').textContent = streakText(state.lesson);
+  $('working').value = '';
+  $('feedback').replaceChildren();
+  $('parts').replaceChildren(...state.problem.parts.map((p, i) => el('div', { class: 'part', dataset: { part: p.part } },
+    el('label', { htmlFor: `v${i}`, textContent: `${i + 1}. ${p.ask}` }),
+    el('div', { class: 'inputs' },
+      el('input', { id: `v${i}`, class: 'value', placeholder: 'number', inputMode: 'decimal', autocomplete: 'off' }),
+      el('input', { class: 'unit', placeholder: 'unit', autocomplete: 'off', 'aria-label': 'unit' })),
+    el('div', { class: 'result' }))));
+}
+
+async function check() {
+  const answers = [...document.querySelectorAll('.part')].map(row => ({ part: row.dataset.part,
+    value: row.querySelector('.value').value, unit: row.querySelector('.unit').value }));
+  const res = await api('/api/check', { pid: state.problem.pid, answers });
+  for (const r of res.results) {
+    const row = document.querySelector(`.part[data-part="${r.part}"] .result`);
+    const kind = r.correct ? 'right' : r.value_correct ? 'partial' : 'wrong';
+    const msg = r.correct ? 'Correct' + (r.note ? ` (${r.note})` : '') :
+      (r.value_correct ? 'Number right, but ' : 'Not yet: ') + (r.note || 'check the units');
+    row.replaceChildren(el('span', { html: ICON[kind] }), el('span', { textContent: msg + (r.expected && !r.correct ? `. Expected ${r.expected} (after ${r.attempt} tries).` : '') }));
+  }
+  if (res.progress) await applyProgress(res.progress);
+  if (res.all_correct) $('feedback').replaceChildren(el('div', { class: 'banner' },
+    el('b', { textContent: 'All correct. ' }), el('span', { textContent: `${streakText(state.lesson)}. Ask the tutor to review your working, or take a new problem.` })));
+}
+
+async function applyProgress(p) {
+  state.cur = await api('/api/curriculum');
+  state.lesson = lessonsFlat().find(l => l.id === state.lesson.id);
+  $('streak').textContent = streakText(state.lesson);
+  renderNav();
+}
+
+async function showSolution() {
+  const res = await api('/api/solution', { pid: state.problem.pid });
+  $('feedback').replaceChildren(el('div', { class: 'card solution', style: 'margin:14px 0 0; box-shadow: inset 0 0 0 1px var(--ring)' },
+    el('b', { textContent: 'Solution' }), el('ol', {}, ...res.steps.map(s => el('li', { textContent: s }))),
+    el('div', { class: 'hint-line', textContent: 'Answers: ' + res.answers.map(a => `${a.part} = ${a.value}`).join(' · ') + '. Revealing resets the streak; try a new problem without it.' })));
+  if (res.progress) await applyProgress(res.progress);
+}
+
+// ---- tutor --------------------------------------------------------------------------
+async function ask(mode, message) {
+  if (state.busy || !state.lesson) return;
+  const chat = $('chat');
+  chat.querySelector('.empty')?.remove();
+  const shown = { hint: 'Hint, please.', review: 'Please review my working.', explain: 'Explain this differently.' }[mode] || message;
+  chat.append(el('div', { class: 'msg user', textContent: shown }));
+  const bubble = el('div', { class: 'msg assistant pending' });
+  chat.append(bubble); chat.scrollTop = chat.scrollHeight;
+  state.busy = true; setBusy(true);
+  let text = '';
+  try {
+    const res = await fetch('/api/tutor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      lesson: state.lesson.id, pid: state.problem?.pid, mode, message, model: $('model').value,
+      history: state.history, working: $('working').value }) });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      text += dec.decode(value, { stream: true });
+      bubble.innerHTML = md(text); chat.scrollTop = chat.scrollHeight;
+    }
+  } catch (e) {
+    text += `\n\n[Tutor unavailable: ${e.message}]`;
+  }
+  bubble.classList.remove('pending'); bubble.innerHTML = md(text || '[no reply]');
+  state.history.push({ role: 'user', content: shown }, { role: 'assistant', content: text });
+  state.busy = false; setBusy(false);
+}
+function setBusy(b) { document.querySelectorAll('#hint, #review, .compose .btn, #ask').forEach(x => x.disabled = b); }
+
+async function loadModels() {
+  const m = await api('/api/models').catch(e => ({ ok: false, error: e.message, models: [] }));
+  const chip = $('ollama');
+  chip.querySelector('.dot').className = 'dot ' + (m.ok ? 'ok' : 'bad');
+  $('ollama-text').textContent = m.ok ? 'Ollama connected' : 'Ollama offline: grader still works';
+  chip.title = m.error || '';
+  const sel = $('model');
+  sel.hidden = !m.ok;
+  const saved = store.get('sf-model');
+  sel.replaceChildren(...m.models.map(name => el('option', { value: name, textContent: name, selected: name === (m.models.includes(saved) ? saved : m.default) })));
+  sel.onchange = () => store.set('sf-model', sel.value);
+}
+
+async function init() {
+  state.cur = await api('/api/curriculum');
+  const saved = store.get('sf-lesson');
+  await openLesson(lessonsFlat().some(l => l.id === saved) ? saved : state.cur.next_lesson);
+  loadModels();
+}
+
+$('continue').onclick = () => openLesson(state.cur.next_lesson);
+$('check').onclick = check;
+$('next').onclick = newProblem;
+$('solution').onclick = showSolution;
+$('hint').onclick = () => ask('hint');
+$('review').onclick = () => ask('review');
+document.querySelectorAll('.compose [data-mode]').forEach(b => b.onclick = () => ask(b.dataset.mode));
+document.querySelectorAll('.compose [data-ask]').forEach(b => b.onclick = () => ask('chat', b.dataset.ask));
+$('ask-form').onsubmit = (e) => { e.preventDefault(); const v = $('ask').value.trim(); if (v) { $('ask').value = ''; ask('chat', v); } };
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest?.('.inputs')) { e.preventDefault(); check(); } });
+init().catch(e => $('lesson-card').replaceChildren(el('div', { class: 'empty', textContent: `Couldn't load lessons: ${e.message}` })));
+</script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Units chart: bits, bytes, network, disk, memory, CPU cache</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --ink: #1d1d1f; --muted: #5f6368; --line: #d9d9d6;
+    --bit: #7a4fd6; --dec: #1a73e8; --bin: #188038; --net: #c5221f; --time: #b06000;
+    --bitbg: #f1ebfc; --decbg: #e8f0fe; --binbg: #e6f4ea; --netbg: #fce8e6; --timebg: #fef3e0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17181a; --card: #202124; --ink: #e8eaed; --muted: #9aa0a6; --line: #3c4043;
+      --bit: #b69cf3; --dec: #8ab4f8; --bin: #81c995; --net: #f28b82; --time: #fdd663;
+      --bitbg: #2c2540; --decbg: #1e2a3d; --binbg: #1e3326; --netbg: #3b2020; --timebg: #3a3020;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.8rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+            padding: 22px 24px; margin: 0 0 22px; }
+  h2 { font-size: 1.25rem; margin: 0 0 4px; }
+  h2 .n { color: var(--muted); font-weight: 500; margin-right: 6px; }
+  .lead { color: var(--muted); margin: 0 0 16px; }
+
+  /* chains: box → box → box */
+  .chain { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 0; margin: 10px 0; }
+  .u { border-radius: 8px; padding: 8px 12px; text-align: center; min-width: 92px;
+       border: 1.5px solid currentColor; }
+  .u b { display: block; font-size: 1.05rem; }
+  .u small { display: block; color: var(--muted); font-size: .78rem; white-space: nowrap; }
+  .arrow { display: flex; flex-direction: column; align-items: center; padding: 0 6px;
+           font-size: .8rem; color: var(--muted); min-width: 58px; }
+  .arrow::after { content: "⟶"; font-size: 1.4rem; line-height: 1; color: var(--ink); }
+  .bit  { color: var(--bit);  background: var(--bitbg); }
+  .dec  { color: var(--dec);  background: var(--decbg); }
+  .bin  { color: var(--bin);  background: var(--binbg); }
+  .net  { color: var(--net);  background: var(--netbg); }
+  .time { color: var(--time); background: var(--timebg); }
+  .u.bit b, .u.dec b, .u.bin b, .u.net b, .u.time b { color: inherit; }
+
+  /* the branching tree in section 1 */
+  .tree { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0 4px; }
+  .branch { display: flex; flex-direction: column; gap: 14px; border-left: 2px solid var(--line);
+            padding-left: 14px; margin-left: 6px; }
+  .branch .tag { font-size: .78rem; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
+  .dir { display: flex; justify-content: space-between; color: var(--muted); font-size: .85rem;
+         border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 8px; }
+
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 0; font-size: .95rem; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .85rem; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .9em;
+         background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  .note { border-left: 4px solid var(--net); background: var(--netbg); padding: 10px 14px;
+          border-radius: 0 8px 8px 0; margin: 14px 0 0; }
+  .note.ok { border-color: var(--bin); background: var(--binbg); }
+
+  /* cache ladder */
+  .ladder { display: grid; grid-template-columns: 130px 170px 1fr 92px; gap: 6px 12px;
+            align-items: center; font-size: .92rem; }
+  .ladder .h { color: var(--muted); font-size: .8rem; font-weight: 600; }
+  .bar { height: 18px; border-radius: 4px; background: linear-gradient(90deg, var(--bin), var(--dec), var(--net)); }
+  .ladder .lat { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .scale { grid-column: 3; display: flex; justify-content: space-between; color: var(--muted); font-size: .75rem; }
+  .cpu { display: inline-block; font-weight: 700; padding: 6px 12px; border-radius: 8px;
+         border: 2px solid var(--ink); margin-bottom: 10px; }
+
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .rule { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .rule b { display: block; margin-bottom: 4px; }
+
+  details { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Units chart</h1>
+  <p class="sub">From the smallest unit on the left to the biggest on the right: bits and bytes, network, disk,
+    memory, and the CPU cache ladder. Made for SignalForge practice, chapter 2.</p>
+
+  <!-- 1 -->
+  <section>
+    <h2><span class="n">1</span>The family tree: from 1 bit upwards</h2>
+    <p class="lead">8 bits make a byte. After the byte the tree splits: disks and networks count in thousands,
+      memory counts in 1024s.</p>
+    <div class="tree">
+      <div class="chain">
+        <div class="u bit"><b>1 bit</b><small>a single 0 or 1</small></div>
+        <div class="arrow">×8</div>
+        <div class="u bit"><b>1 byte (B)</b><small>8 bits</small></div>
+      </div>
+      <div></div>
+      <div class="branch">
+        <div>
+          <div class="tag" style="color:var(--dec)">Decimal: disk, network, file sizes · ×1000</div>
+          <div class="chain">
+            <div class="u dec"><b>KB</b><small>kilo · 1,000 B</small></div>
+            <div class="arrow">×1000</div>
+            <div class="u dec"><b>MB</b><small>mega · 1,000,000 B</small></div>
+            <div class="arrow">×1000</div>
+            <div class="u dec"><b>GB</b><small>giga · 1 billion B</small></div>
+            <div class="arrow">×1000</div>
+            <div class="u dec"><b>TB</b><small>tera · 1 trillion B</small></div>
+          </div>
+        </div>
+        <div>
+          <div class="tag" style="color:var(--bin)">Binary: RAM, Kubernetes memory · ×1024</div>
+          <div class="chain">
+            <div class="u bin"><b>KiB</b><small>2**10 · 1,024 B</small></div>
+            <div class="arrow">×1024</div>
+            <div class="u bin"><b>MiB</b><small>2**20 · 1,048,576 B</small></div>
+            <div class="arrow">×1024</div>
+            <div class="u bin"><b>GiB</b><small>2**30 B</small></div>
+            <div class="arrow">×1024</div>
+            <div class="u bin"><b>TiB</b><small>2**40 B</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dir"><span>◄ smaller unit = bigger number · going LEFT: multiply</span>
+      <span>bigger unit = smaller number · going RIGHT: divide ►</span></div>
+    <div class="note ok"><b>Capital B = byte, small b = bit.</b> So 1 MB (megabyte) = 8 Mb (megabits).
+      Kilo = thousand · mega = million · giga = billion · tera = trillion.</div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <h2><span class="n">2</span>Network: counts bits, steps of ×1000</h2>
+    <p class="lead">Link speeds are sold in bits per second. Files are measured in bytes. Divide by 8 to see how
+      many bytes a link really moves.</p>
+    <div class="chain">
+      <div class="u net"><b>1 bit</b><small>&nbsp;</small></div>
+      <div class="arrow">×1000</div>
+      <div class="u net"><b>1 kbit</b><small>1,000 bits</small></div>
+      <div class="arrow">×1000</div>
+      <div class="u net"><b>1 Mbit</b><small>home / office link</small></div>
+      <div class="arrow">×1000</div>
+      <div class="u net"><b>1 Gbit</b><small>server link</small></div>
+      <div class="arrow">×1000</div>
+      <div class="u net"><b>1 Tbit</b><small>backbone</small></div>
+    </div>
+    <table>
+      <tr><th>Link speed (bits)</th><th>÷ 8</th><th>Real data per second (bytes)</th><th>A 20 MB file takes</th></tr>
+      <tr><td class="num">100 Mbit/s</td><td>÷ 8</td><td class="num">12.5 MB/s</td><td class="num">1.6 s</td></tr>
+      <tr><td class="num">1 Gbit/s</td><td>÷ 8</td><td class="num">125 MB/s</td><td class="num">0.16 s</td></tr>
+      <tr><td class="num">10 Gbit/s</td><td>÷ 8</td><td class="num">1,250 MB/s</td><td class="num">0.016 s</td></tr>
+    </table>
+    <div class="note ok">Same data, two ways to count it: a 1 MB file is written to disk as <b>1 MB</b>, and sent over the
+      network as <b>8 Mbit</b>. The disk space on both servers stays 1 MB. (Real transfers send a little extra
+      for packet headers. That's a topic for later.)</div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <h2><span class="n">3</span>Disk: counts bytes, steps of ×1000 (how disk makers count)</h2>
+    <p class="lead">The label on a disk uses thousands. Some operating systems divide by 1024 instead, so the
+      disk looks smaller.</p>
+    <div class="chain">
+      <div class="u dec"><b>1 B</b><small>&nbsp;</small></div>
+      <div class="arrow">×1000</div>
+      <div class="u dec"><b>1 KB</b><small>1,000 B</small></div>
+      <div class="arrow">×1000</div>
+      <div class="u dec"><b>1 MB</b><small>1,000,000 B</small></div>
+      <div class="arrow">×1000</div>
+      <div class="u dec"><b>1 GB</b><small>1 billion B</small></div>
+      <div class="arrow">×1000</div>
+      <div class="u dec"><b>1 TB</b><small>label: 10**12 B</small></div>
+    </div>
+    <table>
+      <tr><th>Idea</th><th>What it means</th></tr>
+      <tr><td>"1 TB" disk</td><td>1,000,000,000,000 bytes. Windows divides by 1024 three times and shows ≈ <b>931 GB</b>
+        (really 931 GiB). Nothing is missing.</td></tr>
+      <tr><td>Block</td><td>Disks read and write in blocks, often <b>4 KiB</b> each.</td></tr>
+      <tr><td>Throughput (MB/s)</td><td>How much data moves each second.</td></tr>
+      <tr><td>IOPS</td><td>How many separate reads or writes happen each second.</td></tr>
+    </table>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <h2><span class="n">4</span>Memory (RAM): counts bytes, steps of ×1024</h2>
+    <p class="lead">Memory is built from powers of 2, so it uses the binary units: KiB, MiB, GiB.</p>
+    <div class="chain">
+      <div class="u bin"><b>1 B</b><small>&nbsp;</small></div>
+      <div class="arrow">×1024</div>
+      <div class="u bin"><b>1 KiB</b><small>memory page = 4 KiB</small></div>
+      <div class="arrow">×1024</div>
+      <div class="u bin"><b>1 MiB</b><small>1,048,576 B</small></div>
+      <div class="arrow">×1024</div>
+      <div class="u bin"><b>1 GiB</b><small>server RAM: 16–512 GiB</small></div>
+      <div class="arrow">×1024</div>
+      <div class="u bin"><b>1 TiB</b><small>&nbsp;</small></div>
+    </div>
+    <div class="note"><b>The Kubernetes trap:</b> <code>memory: 128Mi</code> is binary (128 × 1,048,576 B), but
+      <code>memory: 128M</code> is decimal (128 × 1,000,000 B), about 5% less. Always write <code>Mi</code> and
+      <code>Gi</code> for memory. Your lab's OOM fault uses a <code>64Mi</code> limit.</div>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <h2><span class="n">5</span>CPU cache: the speed ladder between the CPU and everything else</h2>
+    <p class="lead">Here the order flips: the closer to the CPU, the smaller and faster. Each step down is bigger
+      but slower. Bars use a log scale: each grid step is 10× slower. Sizes and times are typical (≈), not exact.</p>
+    <div class="cpu">CPU core</div>
+    <div class="ladder">
+      <div class="h">Level</div><div class="h">Typical size</div><div class="h">Time to fetch (log scale)</div><div class="h" style="text-align:right">≈ time</div>
+
+      <div>Registers</div><div>a few hundred bytes</div><div><div class="bar" style="width:6%"></div></div><div class="lat">0.3 ns</div>
+      <div>L1 cache</div><div>32–64 KiB per core</div><div><div class="bar" style="width:12.5%"></div></div><div class="lat">1 ns</div>
+      <div>L2 cache</div><div>0.25–2 MiB per core</div><div><div class="bar" style="width:20%"></div></div><div class="lat">4 ns</div>
+      <div>L3 cache</div><div>8–64 MiB, shared</div><div><div class="bar" style="width:27%"></div></div><div class="lat">15 ns</div>
+      <div>RAM</div><div>16–512 GiB</div><div><div class="bar" style="width:37.5%"></div></div><div class="lat">100 ns</div>
+      <div>NVMe SSD</div><div>1–8 TB</div><div><div class="bar" style="width:71%"></div></div><div class="lat">20–100 µs</div>
+      <div>Network</div><div>another server, same data centre</div><div><div class="bar" style="width:84%"></div></div><div class="lat">0.5 ms</div>
+      <div>Hard disk</div><div>4–20 TB</div><div><div class="bar" style="width:98%"></div></div><div class="lat">5–10 ms</div>
+
+      <div></div><div></div><div class="scale"><span>1 ns</span><span>1 µs</span><span>1 ms</span></div><div></div>
+    </div>
+    <table>
+      <tr><th>Step</th><th>What happens when the CPU needs a value</th></tr>
+      <tr><td>1</td><td>Look in <b>L1</b>. Found it? That's a <b>cache hit</b>: about 1 ns.</td></tr>
+      <tr><td>2</td><td>Not there? That's a <b>cache miss</b>: try L2, then L3, then RAM.</td></tr>
+      <tr><td>3</td><td>When found, copy a <b>64-byte block (a cache line)</b> up into the caches, so nearby values are
+        already close for the next read.</td></tr>
+      <tr><td>Why it matters</td><td>Reading memory in order (a list, one item after another) stays in cache and is fast.
+        Jumping around misses the cache and waits about 100× longer each time.</td></tr>
+    </table>
+  </section>
+
+  <!-- 6 -->
+  <section>
+    <h2><span class="n">6</span>Time units follow the same ×1000 rule</h2>
+    <div class="chain">
+      <div class="u time"><b>1 ns</b><small>nano</small></div>
+      <div class="arrow">×1000</div>
+      <div class="u time"><b>1 µs</b><small>micro</small></div>
+      <div class="arrow">×1000</div>
+      <div class="u time"><b>1 ms</b><small>milli</small></div>
+      <div class="arrow">×1000</div>
+      <div class="u time"><b>1 s</b><small>second</small></div>
+      <div class="arrow">×60</div>
+      <div class="u time"><b>1 min</b><small>60 s</small></div>
+      <div class="arrow">×60</div>
+      <div class="u time"><b>1 h</b><small>3,600 s</small></div>
+      <div class="arrow">×24</div>
+      <div class="u time"><b>1 day</b><small>86,400 s</small></div>
+    </div>
+    <p class="lead" style="margin-top:10px">For whole units plus a leftover, use <code>//</code> and <code>%</code> with
+      the size: <code>1250 // 1000</code> = 1 second, <code>1250 % 1000</code> = 250 ms left over.
+      Check: 1 × 1000 + 250 = 1250.</p>
+  </section>
+
+  <!-- 7 -->
+  <section>
+    <h2><span class="n">7</span>The rules, all in one place</h2>
+    <div class="rules">
+      <div class="rule"><b>Bigger unit → divide</b>bytes → MB: ÷ 1,000,000<br>the number gets smaller</div>
+      <div class="rule"><b>Smaller unit → multiply</b>bytes → bits: × 8<br>the number gets bigger</div>
+      <div class="rule"><b>Rate = amount ÷ time</b>7,500,000,000 B ÷ 600 s<br>= 12,500,000 B/s</div>
+      <div class="rule"><b>Whole + leftover</b><code>//</code> gives whole units<br><code>%</code> gives what's left</div>
+      <div class="rule"><b>Which system?</b>network, disk: ×1000<br>memory: ×1024</div>
+      <div class="rule"><b>Bits or bytes?</b>link speed: bits (b)<br>files, disk, RAM: bytes (B)</div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section>
+    <h2><span class="n">8</span>Try these (answer on paper first, then open)</h2>
+    <details><summary>a) How many bits are in 2 KB?</summary>
+      <p>Going left, so multiply. 2 KB × 1,000 = 2,000 bytes. 2,000 × 8 = <b>16,000 bits</b>.</p></details>
+    <details><summary>b) A link is 1 Gbit/s. How many MB per second is that?</summary>
+      <p>Bits to bytes is a bigger unit, so divide. 1,000 Mbit ÷ 8 = <b>125 MB/s</b>.</p></details>
+    <details><summary>c) Kafka sends 20 MB every second. How many Mbit/s does the network need?</summary>
+      <p>Bytes to bits is a smaller unit, so multiply. 20 × 8 = <b>160 Mbit/s</b>. That fits on a 1 Gbit link.</p></details>
+    <details><summary>d) How many bytes is <code>memory: 64Mi</code> in Kubernetes?</summary>
+      <p>Binary. 64 × 1,048,576 = <b>67,108,864 bytes</b>.</p></details>
+    <details><summary>e) Uptime is 200,000 seconds. How many days, hours and minutes?</summary>
+      <p>200,000 // 86,400 = <b>2 days</b>, leftover 27,200.<br>
+         27,200 // 3,600 = <b>7 hours</b>, leftover 2,000.<br>
+         2,000 // 60 = <b>33 minutes</b>, leftover 20 seconds.<br>
+         Check: 2×86,400 + 7×3,600 + 33×60 + 20 = 200,000.</p></details>
+    <details><summary>f) An L1 hit takes 1 ns and a RAM read takes 100 ns. How many L1 hits fit in the time of one RAM read?</summary>
+      <p>100 ns ÷ 1 ns = <b>100</b>. That's why cache misses hurt.</p></details>
+  </section>
+</main>
+</body>
+</html>

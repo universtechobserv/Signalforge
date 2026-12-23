@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignalForge Portal</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f6f3; --surface: #fcfcfb; --raised: #ffffff; --ink: #0b0b0b; --ink-2: #4a4945; --muted: #6f6d68;
+  --line: #e1e0d9; --ring: rgba(11,11,11,.10); --wash: rgba(11,11,11,.04); --code-bg: #f1f0ec;
+  --accent: #2a78d6; --accent-ink: #ffffff; --accent-wash: rgba(42,120,214,.10);
+  --good: #0ca30c; --good-text: #006300; --warning: #fab219; --critical: #d03b3b;
+  --s-u: #257de0; --s-f: #f47230;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --raised: #222220; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #989690;
+    --line: #2c2c2a; --ring: rgba(255,255,255,.10); --wash: rgba(255,255,255,.05); --code-bg: #161615;
+    --accent: #3987e5; --accent-wash: rgba(57,135,229,.16); --good-text: #0ca30c; --s-u: #338ced; --s-f: #e76624;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --raised: #222220; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #989690;
+  --line: #2c2c2a; --ring: rgba(255,255,255,.10); --wash: rgba(255,255,255,.05); --code-bg: #161615;
+  --accent: #3987e5; --accent-wash: rgba(57,135,229,.16); --good-text: #0ca30c; --s-u: #338ced; --s-f: #e76624;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+button, input, textarea, select { font: inherit; color: inherit; }
+code, pre, .mono { font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; }
+a { color: var(--accent); }
+
+.app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 18px; background: var(--surface); box-shadow: 0 1px 0 var(--line); }
+header h1 { font-size: 17px; margin: 0 6px 0 0; font-weight: 700; white-space: nowrap; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.tab { border: 0; background: none; padding: 6px 12px; border-radius: 7px; cursor: pointer; color: var(--ink-2); }
+.tab:hover { background: var(--wash); }
+.tab.active { background: var(--accent-wash); color: var(--ink); font-weight: 600; }
+.tab small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+.spacer { flex: 1; }
+.jline { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; padding: 4px 2px 8px; }
+.jera { text-align: left; border: 1px solid var(--line); border-radius: 8px; padding: 8px 9px; background: var(--raised); color: var(--ink); cursor: pointer; font: inherit; font-size: 13px; }
+.jera:hover { background: var(--accent-wash); }
+.jera .yrs { color: var(--muted); font-size: 12px; }
+.jera b { display: block; margin: 2px 0 6px; line-height: 1.25; }
+.jera.here { outline: 2px solid var(--accent); outline-offset: 1px; }
+.jera .tag { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 600; color: var(--accent); }
+.jera.done b::before, .jcard.done h3::before { content: "✓ "; color: var(--good-text); }
+.jcard.here { box-shadow: inset 3px 0 0 var(--accent); }
+.jcard h3 { margin: 2px 0 4px; }
+.jsre { margin: 6px 0 10px; padding: 8px 10px; border-radius: 6px; background: var(--wash); }
+.jrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 5px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.jrow .st { width: 1.2em; color: var(--muted); }
+.jrow.done .st { color: var(--good-text); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ring); font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.dot.ok { background: var(--good); } .dot.bad { background: var(--critical); }
+select { background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; max-width: 200px; }
+
+.body { display: grid; grid-template-columns: 290px minmax(0, 1fr) 360px; min-height: 0; }
+nav { overflow: auto; padding: 14px 10px 30px 12px; border-right: 1px solid var(--line); background: var(--surface); }
+main { overflow: auto; padding: 18px 22px 40px; }
+aside { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; border-left: 1px solid var(--line); background: var(--surface); }
+
+.path-head { margin: 0 4px 12px; font-size: 13px; color: var(--ink-2); }
+.bar { height: 6px; border-radius: 3px; background: var(--wash); box-shadow: inset 0 0 0 1px var(--ring); margin-top: 6px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--good); border-radius: 3px; }
+.stage { margin-bottom: 6px; border-radius: 8px; }
+.stage-btn { display: flex; gap: 8px; align-items: flex-start; width: 100%; text-align: left; border: 0; background: none; padding: 7px 8px; border-radius: 7px; cursor: pointer; color: var(--ink); font-weight: 600; font-size: 14px; line-height: 1.35; }
+.stage-btn:hover { background: var(--wash); }
+.stage.locked .stage-btn { color: var(--muted); font-weight: 500; cursor: default; }
+.stage-btn svg { flex: none; margin-top: 2px; }
+.units { margin: 0 0 6px 22px; }
+.unit-btn { display: flex; gap: 7px; align-items: flex-start; width: 100%; text-align: left; border: 0; background: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; color: var(--ink-2); font-size: 13.5px; line-height: 1.35; }
+.unit-btn:hover { background: var(--wash); }
+.unit-btn.active { background: var(--accent-wash); color: var(--ink); font-weight: 600; }
+.unit-btn svg { flex: none; margin-top: 2px; }
+.kind { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-left: auto; padding-left: 6px; }
+
+.card { background: var(--raised); border-radius: 10px; box-shadow: 0 0 0 1px var(--ring); padding: 18px 22px; margin-bottom: 16px; max-width: 900px; }
+.eyebrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+h2 { font-size: 22px; margin: 0 0 10px; line-height: 1.25; }
+.md h2 { font-size: 18px; margin: 18px 0 8px; } .md h3 { font-size: 16px; margin: 14px 0 6px; }
+.md p { margin: 0 0 10px; } .md ul, .md ol { margin: 0 0 10px; padding-left: 22px; } .md li { margin-bottom: 3px; }
+.md pre { background: var(--code-bg); border-radius: 8px; padding: 10px 12px; overflow: auto; margin: 0 0 12px; box-shadow: inset 0 0 0 1px var(--ring); }
+.md :not(pre) > code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.md table { border-collapse: collapse; margin: 0 0 12px; font-size: 14px; display: block; overflow-x: auto; }
+.md th, .md td { border-top: 1px solid var(--line); padding: 5px 10px 5px 0; text-align: left; vertical-align: top; }
+.md th { color: var(--muted); font-weight: 600; border-top: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+.btn { text-decoration: none; border: 0; border-radius: 7px; padding: 7px 14px; cursor: pointer; background: var(--wash); box-shadow: inset 0 0 0 1px var(--ring); color: var(--ink); }
+.btn:hover { background: var(--accent-wash); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: none; font-weight: 600; }
+.btn:disabled { opacity: .5; cursor: default; }
+.muted { color: var(--muted); font-size: 13px; }
+.banner { padding: 10px 14px; border-radius: 8px; margin-top: 12px; box-shadow: inset 0 0 0 1.5px var(--good); }
+.banner.bad { box-shadow: inset 0 0 0 1.5px var(--critical); }
+.banner.warn { box-shadow: inset 0 0 0 1.5px var(--warning); }
+
+.editor { width: 100%; min-height: 300px; border: 1px solid var(--line); background: var(--code-bg); border-radius: 8px; padding: 10px 12px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; line-height: 1.5; tab-size: 4; white-space: pre; }
+.checks { list-style: none; padding: 0; margin: 10px 0; }
+.checks li { padding: 3px 0; }
+.checks .mark { display: inline-block; width: 1.4em; font-weight: 700; }
+.checks .ok .mark { color: #1a7f37; } .checks .no .mark { color: #c62828; }
+.checks .detail { color: var(--muted, #777); margin-left: 1.4em; display: block; font-size: 13px; }
+.tt { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tt td { padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+.tt td.time { white-space: nowrap; color: var(--muted); width: 1%; font-variant-numeric: tabular-nums; }
+.links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.linkbtn { border: 0; background: var(--accent-wash); color: var(--ink); border-radius: 6px; padding: 3px 9px; cursor: pointer; font-size: 13px; text-align: left; }
+.linkbtn:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+.pace { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+.pace > div { border-radius: 8px; padding: 10px 12px; box-shadow: inset 0 0 0 1px var(--ring); }
+.pace b { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
+.status-ahead { color: var(--good-text); } .status-behind { color: var(--critical); }
+.q { border-top: 1px solid var(--line); padding: 14px 0 6px; }
+.q h3 { margin: 4px 0 8px; font-size: 16px; font-weight: 600; }
+.q textarea { width: 100%; min-height: 90px; border: 1px solid var(--line); background: var(--page); border-radius: 8px; padding: 8px 10px; resize: vertical; }
+.timer { font-variant-numeric: tabular-nums; min-width: 6.5em; display: inline-block; }
+.timer.over { color: var(--critical); font-weight: 600; }
+.score { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ship { display: grid; gap: 12px; margin-top: 10px; }
+.ship-area { border-radius: 8px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--ring); }
+.ship-area h4 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+.cmd { font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: var(--code-bg); border-radius: 6px; padding: 4px 8px; display: inline-block; margin: 2px 0; user-select: all; }
+.diag label { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; padding: 2px 0; }
+.diag textarea { width: 100%; min-height: 56px; border: 1px solid var(--line); background: var(--page); border-radius: 8px; padding: 6px 8px; margin-top: 6px; }
+.gate { border-top: 1px solid var(--line); padding: 12px 0; }
+.gate h3 { margin: 0 0 4px; font-size: 15px; }
+.gate label { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; padding: 2px 0; }
+.lmap-scroll { overflow-x: auto; margin: 4px 0 8px; }
+.lmap { position: relative; min-width: 720px; }
+.lmap-edges { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.lmap-edges path { fill: none; stroke: var(--muted); stroke-opacity: .35; stroke-width: 1.2; }
+.lmap-edges path.done { stroke: var(--good); stroke-opacity: .6; }
+.lmap-edges path.on { stroke: var(--accent); stroke-opacity: 1; stroke-width: 2; }
+.lmap-grid { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 18px; }
+.lmap-col { display: flex; flex-direction: column; }
+.lmap-head { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); text-align: center; padding-bottom: 8px; }
+.lmap-stack { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; min-height: 460px; }
+.lmap-node { display: flex; flex-direction: column; gap: 2px; text-align: left; border: 0; border-radius: 8px; padding: 6px 7px; overflow-wrap: anywhere; hyphens: auto; background: var(--raised); box-shadow: inset 0 0 0 1px var(--ring); cursor: pointer; color: var(--ink); font-size: 12.5px; line-height: 1.3; transition: opacity .15s; }
+.lmap-node:hover, .lmap-node:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); outline: none; }
+.lmap-node.started { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.lmap-node.done { box-shadow: inset 0 0 0 1.5px var(--good); }
+.lmap-node .sub { font-size: 11px; color: var(--muted); }
+.lmap-node.dim { opacity: .3; }
+.lmap-prog { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.lmap-prog .bar { flex: 1; margin-top: 0; height: 5px; }
+.lmap-prog .num { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .lmap-node { transition: none; } }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin: 6px 0 14px; }
+.tile { border-radius: 8px; padding: 10px 12px; box-shadow: inset 0 0 0 1px var(--ring); }
+.tile b { display: block; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+.tile .big { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.tile .sub { font-size: 12.5px; color: var(--ink-2); }
+.dash h3 { font-size: 15px; margin: 16px 0 6px; }
+.arow { display: grid; grid-template-columns: 170px minmax(80px, 1fr) auto; gap: 4px 12px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.arow .bar { margin-top: 0; }
+.arow .det { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+.mind { width: 100%; border-collapse: collapse; font-size: 14px; }
+.mind th { text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 500; padding: 4px 8px 4px 0; }
+.mind td { border-top: 1px solid var(--line); padding: 7px 8px 7px 0; vertical-align: top; font-variant-numeric: tabular-nums; }
+.mind select { padding: 2px 4px; }
+.flag { font-size: 12.5px; margin-top: 3px; }
+.flag.proof { color: var(--good-text); } .flag.avoid { color: var(--critical); } .flag.ahead { color: var(--ink-2); }
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--ink-2); margin: 4px 0; }
+.legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 5px; border-radius: 1px; }
+svg.chart text { font-size: 11px; fill: var(--muted); }
+svg.chart .lbl { fill: var(--ink-2); font-size: 11.5px; }
+svg.chart .hit:hover + .pt, svg.chart .pt:hover { r: 5; }
+.step { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+.output { background: var(--code-bg); border-radius: 8px; padding: 10px 12px; max-height: 320px; overflow: auto; white-space: pre-wrap; margin-top: 10px; box-shadow: inset 0 0 0 1px var(--ring); }
+details summary { cursor: pointer; color: var(--ink-2); font-size: 14px; margin-top: 10px; }
+
+.q { padding: 12px 0; border-top: 1px solid var(--line); }
+.q:first-of-type { border-top: 0; }
+.q .text { font-weight: 600; margin-bottom: 6px; }
+.opt { display: flex; gap: 8px; align-items: flex-start; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+.opt:hover { background: var(--wash); }
+.opt.right { box-shadow: inset 0 0 0 1.5px var(--good); } .opt.wrong { box-shadow: inset 0 0 0 1.5px var(--critical); }
+.why { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+textarea.notes { width: 100%; min-height: 140px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; resize: vertical; }
+
+.prompt { white-space: pre-wrap; margin: 8px 0 14px; overflow-wrap: anywhere; }
+.part { padding: 10px 0; border-top: 1px solid var(--line); }
+.part label { display: block; font-weight: 600; margin-bottom: 6px; }
+.inputs { display: flex; flex-wrap: wrap; gap: 8px; }
+.inputs input { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 6px 9px; width: 150px; }
+.result { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; margin-top: 6px; color: var(--ink-2); }
+.result svg { flex: none; margin-top: 2px; }
+.example { background: var(--accent-wash); border-radius: 8px; padding: 10px 14px; margin-top: 10px; }
+
+aside .head { padding: 12px 16px 8px; border-bottom: 1px solid var(--line); }
+aside .head h2 { font-size: 15px; margin: 0; }
+aside .head p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.chat { overflow: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+.msg { padding: 9px 12px; border-radius: 10px; max-width: 95%; overflow-wrap: anywhere; font-size: 14px; }
+.msg.user { align-self: flex-end; background: var(--accent-wash); }
+.msg.assistant { align-self: flex-start; background: var(--wash); box-shadow: inset 0 0 0 1px var(--ring); }
+.msg p { margin: 0 0 6px; } .msg p:last-child { margin: 0; } .msg pre { background: var(--code-bg); padding: 8px; border-radius: 6px; overflow: auto; }
+.msg ul { margin: 4px 0; padding-left: 18px; }
+.msg.pending::after { content: "▍"; animation: blink 1s steps(2) infinite; color: var(--muted); }
+@keyframes blink { 50% { opacity: 0; } }
+.compose { padding: 10px 12px 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.quick .btn { padding: 4px 10px; font-size: 13px; }
+.compose form { display: flex; gap: 8px; }
+.compose input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--page); border-radius: 7px; padding: 7px 10px; }
+.empty { color: var(--muted); font-size: 14px; }
+
+@media (max-width: 1150px) {
+  .body { grid-template-columns: 250px minmax(0, 1fr); }
+  aside { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); min-height: 420px; }
+  .app { height: auto; } nav, main { overflow: visible; }
+}
+@media (max-width: 760px) {
+  .body { grid-template-columns: minmax(0, 1fr); }
+  nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 320px; overflow: auto; }
+  main { padding: 14px 16px 30px; } header { padding: 10px 16px; } .card { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .msg.pending::after { animation: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>SignalForge</h1>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <span class="spacer"></span>
+    <a class="btn" href="/guides/units" target="_blank" rel="noopener" title="Pathfinder: bits to terabytes, network, disk, memory, cache">Units chart</a>
+    <button class="btn primary" id="continue">Continue</button>
+    <span class="chip" id="ollama"><span class="dot"></span><span id="ollama-text">Checking tutor…</span></span>
+    <select id="model" aria-label="Tutor model" hidden></select>
+  </header>
+  <div class="body">
+    <nav aria-label="Stages"><div class="path-head" id="path-head"></div><div id="stages"></div></nav>
+    <main id="main"><div class="card"><div class="empty">Loading…</div></div></main>
+    <aside aria-label="Tutor">
+      <div class="head"><h2>Tutor</h2><p>Your local Ollama model. It explains and coaches; the checker decides what passes.</p></div>
+      <div class="chat" id="chat" aria-live="polite"><div class="empty">Open a unit, then ask anything about it.</div></div>
+      <div class="compose">
+        <div class="quick">
+          <button class="btn" data-mode="hint">Hint</button>
+          <button class="btn" data-mode="explain">Explain differently</button>
+          <button class="btn" data-mode="review">Review my work</button>
+          <button class="btn" data-mode="interview">Interview me</button>
+        </div>
+        <form id="ask-form"><input id="ask" placeholder="Ask the tutor…" autocomplete="off"><button class="btn primary" type="submit">Send</button></form>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const ICON = {
+  done: '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--good)"/><path d="M4.6 8.2l2.3 2.3 4.5-4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  open: '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="var(--accent)" stroke-width="1.6"/><circle cx="8" cy="8" r="2.4" fill="var(--accent)"/></svg>',
+  todo: '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="var(--muted)" stroke-width="1.6"/></svg>',
+  lock: '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="var(--muted)"/><path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7" fill="none" stroke="var(--muted)" stroke-width="1.6"/></svg>',
+  right: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--good)"/><path d="M4.6 8.2l2.3 2.3 4.5-4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  wrong: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--critical)"/><path d="M5.3 5.3l5.4 5.4M10.7 5.3l-5.4 5.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  partial: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l7.4 13.4H.6z" fill="var(--warning)"/><path d="M8 6v4M8 12v.2" stroke="#0b0b0b" stroke-width="1.7" stroke-linecap="round"/></svg>',
+};
+const KIND = { lesson: 'read', code: 'code', quiz: 'quiz', task: 'build', maths: 'practice', drill: 'drill' };
+const DOCS = ['BARCLAYS_7_DAY_PLAN.md', 'MATH_ROADMAP.md', 'PLATFORM_TRACK.md', 'SignalForge_ChatGPT_Project_Instructions_Under8000.md',
+  'LEARNING_PLAN.md', 'AI_TRACK.md', 'CAREER_PLAN.md', 'INTERVIEW_PRACTICE.md'];
+const TODAY = 'today';
+const JOURNEY = 'journey';
+const $ = (id) => document.getElementById(id);
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') n.className = v; else if (k === 'html') n.innerHTML = v;
+    else if (k === 'dataset') Object.assign(n.dataset, v); else if (k.includes('-')) n.setAttribute(k, v); else n[k] = v;
+  }
+  n.append(...kids.filter(k => k !== null && k !== undefined && k !== false));
+  return n;
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---- markdown (escape first; then a small, safe subset) --------------------------------------------
+function inline(s) {
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  s = s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*?)\*/g, '$1<i>$2</i>');
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, text, href) => {
+    const name = href.split('/').pop();
+    return DOCS.includes(name) ? `<a href="/docs/${name}" target="_blank" rel="noopener">${text}</a>` : text;
+  });
+  return s.replace(/\u0000(\d+)\u0000/g, (m, i) => `<code>${codes[i]}</code>`);
+}
+function md(src) {
+  const lines = esc(src).split('\n');
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (line.startsWith('```')) {
+      const buf = []; i++;
+      while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++]);
+      i++; out.push(`<pre><code>${buf.join('\n')}</code></pre>`); continue;
+    }
+    const h = line.match(/^(#{2,3})\s+(.*)/);
+    if (h) { out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); i++; continue; }
+    if (line.trim().startsWith('|')) {
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) rows.push(lines[i++]);
+      const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => inline(c.trim()));
+      const body = rows.filter((r, k) => !(k === 1 && /^\|?[\s:|-]+$/.test(r.trim())));
+      const [head, ...rest] = body;
+      out.push(`<table><thead><tr>${cells(head).map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>` +
+        rest.map(r => `<tr>${cells(r).map(c => `<td>${c}</td>`).join('')}</tr>`).join('') + '</tbody></table>');
+      continue;
+    }
+    if (/^\s*[-*]\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
+      const ordered = /^\s*\d+\./.test(line); const items = [];
+      while (i < lines.length && (/^\s*[-*]\s+/.test(lines[i]) || /^\s*\d+\.\s+/.test(lines[i]) || (/^\s{2,}\S/.test(lines[i]) && items.length))) {
+        if (/^\s{2,}\S/.test(lines[i]) && !/^\s*([-*]|\d+\.)\s+/.test(lines[i])) items[items.length - 1] += ' ' + lines[i].trim();
+        else items.push(lines[i].replace(/^\s*([-*]|\d+\.)\s+/, ''));
+        i++;
+      }
+      out.push(`<${ordered ? 'ol' : 'ul'}>${items.map(t => `<li>${inline(t)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>`);
+      continue;
+    }
+    if (!line.trim()) { i++; continue; }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !/^(```|#{2,3}\s|\s*\||\s*[-*]\s|\s*\d+\.\s)/.test(lines[i])) para.push(lines[i++]);
+    out.push(`<p>${inline(para.join(' '))}</p>`);
+  }
+  return out.join('');
+}
+// Local models write LaTeX even when asked not to.
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', 'n': 'ⁿ' };
+const SYMBOLS = { Delta: 'Δ', delta: 'δ', times: '×', div: '÷', cdot: '·', approx: '≈', le: '≤', leq: '≤', ge: '≥', geq: '≥',
+  ne: '≠', neq: '≠', lambda: 'λ', mu: 'μ', sigma: 'σ', rho: 'ρ', pi: 'π', infty: '∞', to: '→', rightarrow: '→', pm: '±', sum: 'Σ', quad: ' ', '%': '%', ',': ' ' };
+const OPERATORS = new Set(['times', 'div', 'cdot', 'approx', 'le', 'leq', 'ge', 'geq', 'ne', 'neq', 'to', 'rightarrow', 'pm', 'quad']);
+function delatex(s) {
+  let prev;
+  do {
+    prev = s;
+    s = s.replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1) / ($2)').replace(/\\sqrt\{([^{}]*)\}/g, '√($1)')
+         .replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, '$1');
+  } while (s !== prev);
+  return s.replace(/\\left|\\right/g, '')
+    .replace(/\\([A-Za-z]+|%|,)( ?)/g, (m, name, sp) => (SYMBOLS[name] ?? name) + (/^[A-Za-z]+$/.test(name) && !OPERATORS.has(name) ? '' : sp))
+    .replace(/\^\{([0-9n-]+)\}|\^([0-9n])/g, (m, a, b) => [...(a ?? b)].map(c => SUP[c] ?? c).join(''))
+    .replace(/_\{([^{}]*)\}/g, '$1').replace(/\$\$?/g, '');
+}
+// Code fences in chat contain Python, so only de-LaTeX the prose between them.
+const chatMd = (t) => md(t.split(/(```[\s\S]*?(?:```|$))/).map((part, k) => k % 2 ? part : delatex(part)).join(''));
+
+async function api(path, body) {
+  const res = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+const state = { ov: null, path: store.get('sf-path') || TODAY, unit: null, view: null, problem: null, output: '', history: [], busy: false, openStages: new Set() };
+
+// ---- navigation -------------------------------------------------------------------------------------------
+const curPath = () => state.ov.paths.find(p => p.id === state.path) || state.ov.paths[0];
+const onToday = () => state.path === TODAY;
+function findUnit(id) {
+  for (const p of state.ov.paths) for (const s of p.stages) { const u = s.units.find(x => x.id === id); if (u) return { p, s, u }; }
+  return null;
+}
+function nextUnit(path) {
+  for (const s of path.stages) { if (!s.unlocked) break; const u = s.units.find(x => !x.done); if (u) return u.id; }
+  return null;
+}
+function renderTabs() {
+  $('tabs').replaceChildren(el('button', { class: 'tab' + (onToday() ? ' active' : ''), role: 'tab', textContent: 'Today',
+    onclick: () => { state.path = TODAY; store.set('sf-path', TODAY); renderTabs(); renderNav(); openToday(); } }),
+    el('button', { class: 'tab' + (state.path === JOURNEY ? ' active' : ''), role: 'tab', textContent: 'AI journey',
+    onclick: () => { state.path = JOURNEY; store.set('sf-path', JOURNEY); renderTabs(); renderNav(); openJourney(); } }),
+    ...state.ov.paths.map(p => el('button', { class: 'tab' + (p.id === state.path ? ' active' : ''), role: 'tab',
+    onclick: () => { state.path = p.id; store.set('sf-path', p.id); renderTabs(); renderNav(); const n = nextUnit(p); if (n) openUnit(n); } },
+    p.title, el('small', { textContent: `${p.stages_done}/${p.stages.length}` }))));
+}
+function renderNav() {
+  if (onToday() || state.path === JOURNEY) {
+    $('path-head').replaceChildren(el('div', { textContent: 'Both plans, side by side. Click one to work through it.' }));
+    $('stages').replaceChildren(...state.ov.paths.map(p => el('div', { class: 'stage' },
+      el('button', { class: 'stage-btn', html: p.stages_done === p.stages.length ? ICON.done : ICON.open,
+        onclick: () => { state.path = p.id; store.set('sf-path', p.id); renderTabs(); renderNav(); const n = nextUnit(p); if (n) openUnit(n); } },
+        el('span', { textContent: p.title })),
+      el('div', { class: 'path-head' }, el('div', { class: 'bar', html: `<i style="width:${(100 * p.stages_done / p.stages.length).toFixed(1)}%"></i>` }),
+        el('div', { class: 'muted', textContent: `${p.stages_done} of ${p.stages.length} stages` })))));
+    return;
+  }
+  const p = curPath();
+  $('path-head').replaceChildren(el('div', { textContent: p.summary }),
+    el('div', { class: 'bar', html: `<i style="width:${(100 * p.stages_done / p.stages.length).toFixed(1)}%"></i>` }),
+    el('div', { class: 'muted', textContent: `${p.stages_done} of ${p.stages.length} stages complete` }));
+  const active = state.unit && findUnit(state.unit);
+  $('stages').replaceChildren(...p.stages.map((s, k) => {
+    const open = s.unlocked && (state.openStages.has(s.id) || s.id === p.current || active?.s.id === s.id);
+    const icon = !s.unlocked ? ICON.lock : s.done ? ICON.done : ICON.open;
+    const btn = el('button', { class: 'stage-btn', html: icon, 'aria-expanded': String(open),
+      title: s.unlocked ? s.summary : `Locked: finish "${p.stages[k - 1]?.title}" first`,
+      onclick: () => { if (!s.unlocked) return; state.openStages.has(s.id) ? state.openStages.delete(s.id) : state.openStages.add(s.id); renderNav(); } },
+      el('span', { textContent: s.title }), s.credited ? el('span', { class: 'kind', textContent: 'passed via ' + s.credit.join('+').toUpperCase() }) : null);
+    return el('div', { class: 'stage' + (s.unlocked ? '' : ' locked') }, btn,
+      open ? el('div', { class: 'units' }, ...s.units.map(u => el('button', { class: 'unit-btn' + (u.id === state.unit ? ' active' : ''),
+        html: u.done ? ICON.done : ICON.todo, onclick: () => openUnit(u.id) },
+        el('span', { textContent: u.title }), el('span', { class: 'kind', textContent: KIND[u.kind] })))) : null);
+  }));
+}
+async function refresh() { state.ov = await api('/api/overview'); renderTabs(); renderNav(); }
+
+async function openUnit(id) {
+  const found = findUnit(id);
+  if (!found) return;
+  if (found.p.id !== state.path) { state.path = found.p.id; store.set('sf-path', state.path); renderTabs(); }
+  state.unit = id; store.set('sf-unit', id);
+  state.problem = null; state.output = ''; state.history = [];
+  $('chat').replaceChildren(el('div', { class: 'empty', textContent: `Ask anything about “${found.u.title}”.` }));
+  renderNav();
+  try { state.view = await api(`/api/unit?id=${encodeURIComponent(id)}`); }
+  catch (e) { $('main').replaceChildren(el('div', { class: 'card' }, el('div', { class: 'empty', textContent: e.message }))); return; }
+  renderUnit();
+  $('main').scrollTop = 0;
+}
+
+function header(v, s) {
+  return [el('div', { class: 'eyebrow' }, el('span', { textContent: s.title }), el('span', { class: 'chip', textContent: KIND[v.kind] }),
+    v.done ? el('span', { class: 'chip', html: ICON.done + ' complete' }) : null), el('h2', { textContent: v.title })];
+}
+function doneBanner(msg) {
+  return el('div', { class: 'banner' }, el('b', { textContent: msg + ' ' }),
+    el('button', { class: 'btn primary', style: 'margin-left:8px', textContent: 'Next step on your route →', onclick: () => $('continue').onclick() }));
+}
+async function afterProgress(msg) {
+  const before = curPath().stages.filter(s => s.unlocked).length;
+  await refresh();
+  const after = curPath().stages.filter(s => s.unlocked).length;
+  return after > before ? `${msg} New stage unlocked: ${curPath().stages[after - 1].title}.` : msg;
+}
+
+// ---- Route: one order through every path ------------------------------------------------------------------
+function routeCard(r) {
+  const n = r.next;
+  const cur = n ? r.sections.findIndex(s => s.steps.some(x => x.unit === n.unit)) : -1;
+  const sec = r.sections.map((s, k) => {
+    const list = el('ol', { style: 'margin:6px 0 4px;padding-left:22px' }, ...s.steps.map(x => el('li', {},
+      el('button', { class: 'linkbtn', style: 'background:none;padding:2px 4px', disabled: x.locked && !x.done, onclick: () => openUnit(x.unit),
+        html: (x.done ? ICON.done : x.locked ? ICON.lock : ICON.todo) + ' ' }, x.title, el('span', { class: 'kind', textContent: ' ' + KIND[x.kind] })))));
+    return el('details', { open: k === cur },
+      el('summary', {}, el('b', { textContent: `${k + 1}. ${s.title}` }), el('span', { class: 'muted', textContent: ` · ${s.when} · ${s.done}/${s.total}` + (s.done === s.total ? ' ✓' : '') })),
+      el('p', { class: 'muted', style: 'margin:4px 0 0', textContent: s.why }), list);
+  });
+  return el('section', { class: 'card', id: 'route' },
+    el('div', { class: 'eyebrow' }, el('span', { textContent: `Your route · step ${n ? n.position : r.total} of ${r.total}` })),
+    n ? el('h2', { textContent: 'Next: ' + n.title }) : el('h2', { textContent: 'Route complete' }),
+    n ? el('p', {}, el('b', { textContent: n.section + '. ' }), n.why) : null,
+    n ? el('div', { class: 'muted', textContent: `Lives in ${n.path_title} → ${n.stage}. You don't need to remember that: this card always shows the next step.` }) : null,
+    n ? el('div', { class: 'row' }, el('button', { class: 'btn primary', textContent: 'Start →', onclick: () => openUnit(n.unit) })) : null,
+    bar(100 * r.done / r.total),
+    el('p', { class: 'muted', textContent: 'The tabs at the top are the same units grouped by path. Follow this route and every path moves; the other tabs are for looking around, not for deciding what to do next.' }),
+    el('details', {}, el('summary', { textContent: 'The whole route' }), ...sec));
+}
+
+// ---- Learning map: a left-to-right dendrogram from Python first to the outcomes ----------------------------
+function mapView(m) {
+  const wrap = el('div', { class: 'lmap' });
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'lmap-edges'); svg.setAttribute('aria-hidden', 'true');
+  const grid = el('div', { class: 'lmap-grid' });
+  const byId = Object.fromEntries(m.nodes.map(n => [n.id, n]));
+  const kids = {}; m.nodes.forEach(n => n.parents.forEach(p => (kids[p] = kids[p] || []).push(n.id)));
+  const box = {};
+  m.columns.forEach((title, c) => {
+    const stack = el('div', { class: 'lmap-stack' });
+    const col = el('div', { class: 'lmap-col' }, el('div', { class: 'lmap-head', textContent: title }), stack);
+    m.nodes.filter(n => n.col === c).forEach(n => {
+      const mark = n.status === 'done' ? '✓ ' : '';
+      const tip = n.next ? `Next: ${n.next.title}${n.next.locked ? ' (locked: finish the earlier steps first)' : ''}` : n.col === 5 && n.id !== 'barclays' ? 'See the job gates below' : '';
+      const b = el('button', { class: 'lmap-node ' + n.status, title: tip, 'aria-label': `${n.title}: ${n.done} of ${n.total} (${n.status === 'done' ? 'done' : n.status === 'started' ? 'in progress' : 'not started'}). ${tip}`,
+        onclick: () => { if (n.next && !n.next.locked) openUnit(n.next.unit); else if (n.col === 5) $('gates')?.scrollIntoView({ behavior: 'smooth' }); } },
+        el('b', { textContent: mark + n.title }), n.sub ? el('span', { class: 'sub', textContent: n.sub }) : null,
+        el('span', { class: 'lmap-prog' }, bar(n.pct), el('span', { class: 'num', textContent: `${n.done}/${n.total}` })));
+      b.onmouseenter = () => light(n.id); b.onmouseleave = () => light(null);
+      b.onfocus = () => light(n.id); b.onblur = () => light(null);
+      box[n.id] = b; stack.append(b);
+    });
+    grid.append(col);
+  });
+  wrap.append(svg, grid);
+  function lineage(id) {
+    const on = new Set([id]);
+    const up = (x) => byId[x].parents.forEach(p => { if (!on.has(p)) { on.add(p); up(p); } });
+    const down = (x) => (kids[x] || []).forEach(k => { if (!on.has(k)) { on.add(k); down(k); } });
+    up(id); down(id); return on;
+  }
+  function light(id) {
+    const on = id ? lineage(id) : null;
+    Object.entries(box).forEach(([k, b]) => b.classList.toggle('dim', !!on && !on.has(k)));
+    svg.querySelectorAll('path').forEach(p => p.classList.toggle('on', !!on && on.has(p.dataset.a) && on.has(p.dataset.b)));
+  }
+  function draw() {
+    const r0 = wrap.getBoundingClientRect();
+    if (!r0.width) return;
+    svg.setAttribute('width', wrap.scrollWidth); svg.setAttribute('height', wrap.scrollHeight);
+    svg.innerHTML = m.nodes.flatMap(n => n.parents.map(p => {
+      const a = box[p].getBoundingClientRect(), b = box[n.id].getBoundingClientRect();
+      const x1 = a.right - r0.left, y1 = a.top + a.height / 2 - r0.top, x2 = b.left - r0.left, y2 = b.top + b.height / 2 - r0.top, mx = (x1 + x2) / 2;
+      return `<path data-a="${p}" data-b="${n.id}" class="${byId[p].status === 'done' ? 'done' : ''}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`;
+    })).join('');
+  }
+  new ResizeObserver(draw).observe(wrap);
+  requestAnimationFrame(draw);
+  return el('div', {}, el('h3', { textContent: 'How it all connects' }),
+    el('p', { class: 'muted', textContent: 'Left to right: everything starts from Python first and ends in the outcomes you asked for. Hover a box to see what it builds on and what it leads to; click it to open its next step. A tick means done.' }),
+    el('div', { class: 'lmap-scroll' }, wrap));
+}
+
+// ---- Dashboard: completion, and understanding vs fear ------------------------------------------------------
+const WORDS_U = ['', '1 lost', '2 shaky', '3 getting it', '4 solid', '5 could teach it'];
+const WORDS_F = ['', '1 calm', '2 a little', '3 nervous', '4 scared', '5 dread'];
+function tile(label, big, sub) { return el('div', { class: 'tile' }, el('b', { textContent: label }), el('div', { class: 'big', textContent: big }), sub ? el('div', { class: 'sub', textContent: sub }) : null); }
+function bar(pct) { return el('div', { class: 'bar', role: 'img', 'aria-label': pct + '%', html: `<i style="width:${Math.min(100, pct).toFixed(1)}%"></i>` }); }
+const delta = (d, lowerIsBetter) => d == null || d === 0 ? '' : ` (${d > 0 ? '+' : ''}${d}${(lowerIsBetter ? d < 0 : d > 0) ? ' ✓' : ''})`;
+function activityChart(days) {
+  const W = 560, H = 70, max = Math.max(1, ...days.map(d => d.count)), bw = W / days.length;
+  const bars = days.map((d, i) => {
+    const h = d.count ? Math.max(3, (H - 18) * d.count / max) : 0;
+    return `<g><rect x="${i * bw}" y="0" width="${bw}" height="${H - 16}" fill="transparent"><title>${d.date}: ${d.count} thing${d.count === 1 ? '' : 's'} done</title></rect>` +
+      (h ? `<path d="M${i * bw + 2},${H - 16} v${-(h - 3)} q0,-3 3,-3 h${bw - 10} q3,0 3,3 v${h - 3} z" fill="var(--s-u)" pointer-events="none"/>` : '') + '</g>';
+  }).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Things done per day, last 28 days">${bars}` +
+    `<line x1="0" x2="${W}" y1="${H - 16}" y2="${H - 16}" stroke="var(--line)"/>` +
+    `<text x="0" y="${H - 2}">${days[0].date.slice(5)}</text><text x="${W}" y="${H - 2}" text-anchor="end">today</text></svg>`;
+}
+function trendChart(trend) {
+  const W = 560, H = 150, L = 28, R = 118, T = 10, B = 22, n = trend.length;
+  const x = (i) => L + (n === 1 ? (W - L - R) / 2 : i * (W - L - R) / (n - 1)), y = (v) => T + (100 - v) * (H - T - B) / 100;
+  const grid = [0, 50, 100].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+  const series = [['understanding', 'Understanding', '--s-u'], ['fear', 'Fear', '--s-f']].map(([k, name, c]) => {
+    const pts = trend.map((t, i) => [x(i), y(t[k]), t]);
+    const line = pts.length > 1 ? `<polyline points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}" fill="none" stroke="var(${c})" stroke-width="2" stroke-linejoin="round"/>` : '';
+    const dots = pts.map(([px, py, t]) => `<circle cx="${px}" cy="${py}" r="8" fill="transparent"><title>${t.date}: ${name.toLowerCase()} ${t[k]}/100</title></circle><circle cx="${px}" cy="${py}" r="4" fill="var(${c})" stroke="var(--raised)" stroke-width="2" pointer-events="none"/>`).join('');
+    const last = pts[pts.length - 1];
+    return { line, dots, label: [last[1], `${name} ${last[2][k]}`, c] };
+  });
+  const [a, b] = series.map(s => s.label);
+  if (Math.abs(a[0] - b[0]) < 14) { const mid = (a[0] + b[0]) / 2, up = a[0] <= b[0] ? a : b, dn = up === a ? b : a; up[0] = mid - 7; dn[0] = mid + 7; }
+  const labels = series.map(s => `<text class="lbl" x="${W - R + 8}" y="${s.label[0] + 4}">${s.label[1]}</text>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Understanding and fear index per check-in">${grid}` +
+    series.map(s => s.line).join('') + series.map(s => s.dots).join('') + labels +
+    `<text x="${x(0)}" y="${H - 4}" text-anchor="${n === 1 ? 'middle' : 'start'}">${trend[0].date.slice(5)}</text>` +
+    (n > 1 ? `<text x="${x(n - 1)}" y="${H - 4}" text-anchor="end">${trend[n - 1].date.slice(5)}</text>` : '') + '</svg>';
+}
+function checkinForm(db, onSaved) {
+  const prev = db.mind.today?.ratings || Object.fromEntries(db.mind.areas.filter(a => a.latest).map(a => [a.id, a.latest]));
+  const pick = (words, v) => { const s = el('select', {}, el('option', { value: '', textContent: '–' }), ...[1, 2, 3, 4, 5].map(k => el('option', { value: k, textContent: words[k], selected: v === k }))); return s; };
+  const rows = db.areas.map(a => {
+    const u = pick(WORDS_U, prev[a.id]?.u), f = pick(WORDS_F, prev[a.id]?.f);
+    return { id: a.id, u, f, tr: el('tr', {}, el('td', {}, el('div', { textContent: a.title }), el('div', { class: 'muted', textContent: 'Understanding = I can ' + a.means })), el('td', {}, u), el('td', {}, f)) };
+  });
+  const note = el('input', { placeholder: 'Optional: what worries you most today, in one line', value: db.mind.today?.note || '', style: 'width:100%;border:1px solid var(--line);background:var(--page);border-radius:7px;padding:6px 9px' });
+  const msg = el('div', {});
+  const save = el('button', { class: 'btn primary', textContent: db.mind.checked_in_today ? 'Update today\u2019s check-in' : 'Save today\u2019s check-in' });
+  save.onclick = async () => {
+    const ratings = {};
+    for (const r of rows) {
+      if (!r.u.value && !r.f.value) continue;
+      if (!r.u.value || !r.f.value) { msg.replaceChildren(el('div', { class: 'banner bad', textContent: `Rate both for ${db.areas.find(a => a.id === r.id).title}, or neither.` })); return; }
+      ratings[r.id] = { u: +r.u.value, f: +r.f.value };
+    }
+    try { onSaved(await api('/api/mind/checkin', { ratings, note: note.value })); }
+    catch (e) { msg.replaceChildren(el('div', { class: 'banner bad', textContent: e.message })); }
+  };
+  return el('details', { open: !db.mind.checked_in_today }, el('summary', { textContent: db.mind.checked_in_today ? 'Today\u2019s check-in is saved. Change it' : 'Today\u2019s check-in (1 minute): rate honestly, nobody else sees it' }),
+    el('table', { class: 'mind' }, el('thead', {}, el('tr', {}, el('th', { textContent: 'Area' }), el('th', { textContent: 'How well I understand it' }), el('th', { textContent: 'How nervous if asked in an interview' }))),
+      el('tbody', {}, ...rows.map(r => r.tr))), el('div', { class: 'row' }, note), el('div', { class: 'row' }, save), msg);
+}
+function dashboardCard(db) {
+  const card = el('section', { class: 'card dash', id: 'dashboard' });
+  const draw = (db) => {
+    const c = db.completion, m = db.mind;
+    const fearTxt = m.fear_now == null ? '–' : `${m.fear_now}`;
+    const fearSub = m.fear_first == null ? 'check in below to start' : m.checkins > 1 ? `started at ${m.fear_first} · ${m.fear_now < m.fear_first ? 'down ' + (m.fear_first - m.fear_now) + ' ✓' : m.fear_now > m.fear_first ? 'up ' + (m.fear_now - m.fear_first) : 'no change'}` : 'first check-in';
+    const undSub = m.understanding_first == null ? 'check in below to start' : m.checkins > 1 ? `started at ${m.understanding_first}` : 'first check-in';
+    const areaRows = db.areas.map(a => {
+      const x = c.areas[a.id];
+      return el('div', { class: 'arow' }, el('span', { textContent: a.title }), x.of ? bar(100 * x.value / x.of) : el('span'),
+        el('b', { textContent: x.of ? `${x.value}/${x.of}` : String(x.value) }), el('div', { class: 'det', textContent: x.detail }));
+    });
+    const pathRows = c.paths.map(p => el('div', { class: 'arow' }, el('span', { textContent: p.title }), bar(p.pct),
+      el('b', { textContent: `${p.pct}%` }), el('div', { class: 'det', textContent: `${p.units_done}/${p.units} units · ${p.stages_done}/${p.stages} stages` })));
+    const mindRows = m.areas.map(a => el('tr', {},
+      el('td', {}, el('div', { textContent: a.title }), a.flag ? el('div', { class: 'flag ' + a.flag.kind, textContent: (a.flag.kind === 'proof' ? '✓ ' : a.flag.kind === 'avoid' ? '! ' : '· ') + a.flag.text }) : null),
+      el('td', { textContent: a.latest ? WORDS_U[a.latest.u] + delta(a.change_u, false) : '–' }),
+      el('td', { textContent: a.latest ? WORDS_F[a.latest.f] + delta(a.change_f, true) : '–' }),
+      el('td', { textContent: a.since == null ? 'never' : a.since === 0 ? 'today' : `${a.since}d ago` })));
+    const nv = m.nerves;
+    const nerves = nv ? el('p', { class: 'muted', textContent: `Measured nerves in the interview drill (first ${nv.early.n} answers vs last ${nv.recent.n}): filler words per answer ${nv.early.fillers} → ${nv.recent.fillers}, score ${nv.early.score} → ${nv.recent.score}/10.` })
+      : el('p', { class: 'muted', textContent: 'After 4 scored interview answers, this also shows measured nerves: filler words and score, early vs recent.' });
+    card.replaceChildren(
+      el('h2', { textContent: 'Dashboard' }),
+      el('div', { class: 'tiles' },
+        tile('Overall complete', `${c.pct}%`, `${c.units_done} of ${c.units} units`),
+        tile('Active-day streak', `${c.streak}`, `${c.active_days} days with work in total`),
+        tile('Failures diagnosed', `${c.diagnosis.container.right + c.diagnosis.k8s.right}`, `containers ${c.diagnosis.container.right} · Kubernetes ${c.diagnosis.k8s.right}`),
+        tile('Understanding index', m.understanding_now == null ? '–' : `${m.understanding_now}`, undSub),
+        tile('Fear index', fearTxt, fearSub)),
+      db.map ? mapView(db.map) : null,
+      el('h3', { textContent: 'Completion by area' }), ...areaRows,
+      el('h3', { textContent: 'Completion by path' }), ...pathRows,
+      el('h3', { textContent: 'Last 28 days' }), el('div', { html: activityChart(c.activity) }),
+      el('h3', { textContent: 'Understanding and fear' }),
+      el('p', { class: 'muted', textContent: 'Fear shrinks with proof and grows with avoidance. Your ratings sit next to what your record shows, so you can see when the fear is out of date. Index: 0 = lowest, 100 = highest, across all areas.' }),
+      m.trend.length ? el('div', {}, el('div', { class: 'legend' }, el('span', { html: '<i style="background:var(--s-u)"></i>Understanding (higher is better)' }), el('span', { html: '<i style="background:var(--s-f)"></i>Fear (lower is better)' })),
+        el('div', { html: trendChart(m.trend) }),
+        el('details', {}, el('summary', { textContent: 'Show as a table' }), el('table', { class: 'mind' },
+          el('thead', {}, el('tr', {}, el('th', { textContent: 'Date' }), el('th', { textContent: 'Understanding' }), el('th', { textContent: 'Fear' }))),
+          el('tbody', {}, ...m.trend.map(t => el('tr', {}, el('td', { textContent: t.date }), el('td', { textContent: t.understanding }), el('td', { textContent: t.fear }))))))) : null,
+      el('table', { class: 'mind' }, el('thead', {}, el('tr', {}, el('th', { textContent: 'Area' }), el('th', { textContent: 'Understanding now' }), el('th', { textContent: 'Fear now' }), el('th', { textContent: 'Last worked on' }))),
+        el('tbody', {}, ...mindRows)),
+      nerves, checkinForm(db, draw));
+  };
+  draw(db);
+  return card;
+}
+
+// ---- Today: both plans in one day ------------------------------------------------------------------------------
+const PATH_NAME = (id) => state.ov.paths.find(p => p.id === id)?.title || id;
+function unitLink(u) {
+  const extra = [u.shared ? 'counts in Maths foundations too' : '', u.counts_for?.length ? 'also passes ' + u.counts_for.join(', ') : ''].filter(Boolean).join(' · ');
+  return el('button', { class: 'linkbtn', title: u.stage_title, onclick: () => openUnit(u.unit) },
+    el('b', { textContent: PATH_NAME(u.path) + ': ' }), u.title, extra ? el('span', { class: 'muted', textContent: ' (' + extra + ')' }) : null);
+}
+async function openJourney() {
+  state.unit = null; state.view = null;
+  $('chat').replaceChildren(el('div', { class: 'empty', textContent: 'Open a unit to ask the tutor about it.' }));
+  let j;
+  try { j = await api('/api/journey'); }
+  catch (e) { $('main').replaceChildren(el('div', { class: 'card' }, el('div', { class: 'empty', textContent: e.message }))); return; }
+  const here = j.eras.find(e => e.id === j.here);
+  const idx = j.eras.indexOf(here);
+  const go = (id) => document.getElementById('era-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const headCard = el('section', { class: 'card' },
+    el('div', { class: 'eyebrow' }, el('span', { textContent: 'AI journey' }), el('span', { class: 'chip', textContent: `${j.eras_done} of ${j.eras.length} eras complete` })),
+    el('h2', { textContent: `You are here: ${here.name}` }),
+    el('p', { textContent: idx === 0
+      ? 'You are building the base every era stands on. Each era below is a layer that wraps around the one before it; nothing gets replaced, and a professional in 2026 uses all of them.'
+      : `Era ${idx} of ${j.eras.length - 1}. ${here.question}` }),
+    el('div', { class: 'bar', html: `<i style="width:${here.pct}%"></i>` }),
+    el('div', { class: 'muted', textContent: `${here.done} of ${here.total} stages in this era done` }),
+    el('div', { class: 'row', style: 'margin-top:10px' },
+      j.next ? el('button', { class: 'btn primary', disabled: j.next.locked, onclick: () => openUnit(j.next.unit), textContent: `Next: ${j.next.title} →` }) : null,
+      el('a', { class: 'linkbtn', href: '/docs/' + j.doc, target: '_blank', rel: 'noopener', textContent: 'Read ' + j.doc + ' (section 2 and the monthly updates)' })),
+    el('p', { class: 'muted', style: 'margin-top:10px', html: '<b>Rule of thumb:</b> ' + esc(j.rule) }));
+  const line = el('section', { class: 'card' }, el('h2', { textContent: 'The eras, oldest to newest' }),
+    el('p', { class: 'muted', textContent: 'Click an era to see what it means for RCA work and which of your stages complete it.' }),
+    el('div', { class: 'jline' }, ...j.eras.map(e => el('button', { class: `jera ${e.status}` + (e.id === j.here ? ' here' : ''), onclick: () => go(e.id),
+      'aria-label': `${e.name}: ${e.done} of ${e.total} stages done` + (e.id === j.here ? ', you are here' : '') },
+      el('div', { class: 'yrs', textContent: e.years }), el('b', { textContent: e.name }),
+      el('div', { class: 'bar', html: `<i style="width:${e.pct}%"></i>` }),
+      el('div', { class: 'yrs', textContent: `${e.done}/${e.total} stages` }),
+      e.id === j.here ? el('span', { class: 'tag', textContent: '▲ You are here' }) : null))));
+  const cards = j.eras.map(e => el('section', { class: `card jcard ${e.status}` + (e.id === j.here ? ' here' : ''), id: 'era-' + e.id },
+    el('div', { class: 'eyebrow' }, el('span', { textContent: e.years }),
+      el('span', { class: 'chip', textContent: e.id === j.here ? 'You are here' : e.status === 'done' ? 'Complete' : e.status === 'started' ? 'Started' : 'Not started' })),
+    el('h3', { textContent: e.name }),
+    el('div', { textContent: e.question }),
+    el('div', { class: 'jsre', html: '<b>For your RCA work:</b> ' + esc(e.sre) }),
+    el('div', { class: 'muted', textContent: `Completed by these stages (${e.done} of ${e.total} done):` }),
+    ...e.stages.map(r => el('div', { class: 'jrow' + (r.done ? ' done' : '') },
+      el('span', { class: 'st', textContent: r.done ? '✓' : '○' }),
+      el('span', {}, el('b', { textContent: r.path_title + ': ' }), r.title),
+      el('span', { class: 'muted', textContent: r.credited ? 'passed by test-out' : `${r.units_done}/${r.units} units` }),
+      r.next ? el('button', { class: 'linkbtn', disabled: r.next.locked, title: r.next.locked ? 'Locked: finish the stage before it first' : '',
+        onclick: () => openUnit(r.next.unit), textContent: (r.next.locked ? '🔒 ' : '') + 'Open: ' + r.next.title }) : null))));
+  const dives = el('section', { class: 'card' }, el('h2', { textContent: 'Deep dives' }),
+    el('p', { class: 'muted', textContent: 'One-page explainers on ideas that run through several eras.' }),
+    ...j.deep_dives.map(d => el('div', { class: 'jrow' }, el('button', { class: 'linkbtn', onclick: () => openExplainer(d.id), textContent: d.title }),
+      el('span', { class: 'muted', textContent: d.blurb }))));
+  cards.forEach((c, k) => j.deep_dives.filter(d => d.eras.includes(j.eras[k].id)).forEach(d =>
+    c.append(el('div', { class: 'jrow' }, el('span', { class: 'st', textContent: '➜' }),
+      el('button', { class: 'linkbtn', onclick: () => openExplainer(d.id), textContent: 'Deep dive: ' + d.title })))));
+  const newsCard = el('section', { class: 'card', id: 'news' }, el('h2', { textContent: 'Latest releases' }),
+    el('div', { class: 'muted', textContent: 'Checking the sources for new posts…' }));
+  $('main').replaceChildren(headCard, newsCard, dives, line, ...cards);
+  $('main').scrollTop = 0;
+  loadNews(newsCard, j, cards);
+}
+const ERA_SHORT = { prompt: 'Prompting', rag: 'RAG', tools: 'Tools', agents: 'Agents', mcp: 'MCP', context: 'Context', multi: 'Multi-agent',
+  harness: 'Harness', quality: 'Evals & observability', finetune: 'Fine-tuning', ontology: 'Ontology' };
+function newsItem(x, seen, dive) {
+  const isNew = seen ? x.first_seen > seen : (x.date && Date.now() - Date.parse(x.date) < 7 * 864e5);
+  return el('div', { class: 'jrow', style: 'display:block' },
+    el('div', { class: 'muted', style: 'font-size:12px' }, (x.date || x.first_seen).slice(0, 10) + ' · ' + x.source + ' ',
+      isNew ? el('span', { class: 'chip', style: 'color:var(--accent);font-weight:600', textContent: 'New' }) : null, ' ',
+      ...x.tags.map(t => t === 'ontology' && dive
+        ? el('button', { class: 'linkbtn', onclick: () => openExplainer('ontology'), textContent: 'Ontology deep dive' })
+        : el('span', { class: 'chip', textContent: ERA_SHORT[t] || t }))),
+    el('a', { href: x.link, target: '_blank', rel: 'noopener noreferrer', textContent: x.title, style: 'font-weight:600' }),
+    x.summary ? el('div', { class: 'muted', style: 'font-size:13px', textContent: x.summary }) : null);
+}
+async function loadNews(card, j, cards, force) {
+  let n;
+  try { n = await api('/api/news' + (force ? '?refresh=1' : '')); }
+  catch (e) { card.replaceChildren(el('h2', { textContent: 'Latest releases' }), el('div', { class: 'banner warn', textContent: 'Couldn’t load the news: ' + e.message })); return; }
+  const seen = store.get('sf-news-seen');
+  const ok = n.sources.filter(s => s.ok).length;
+  const failed = n.sources.filter(s => !s.ok).map(s => s.name);
+  const dive = j.deep_dives.some(d => d.id === 'ontology');
+  let shown = 6;
+  const list = el('div');
+  const more = el('button', { class: 'btn', textContent: 'Show more' });
+  const draw = () => { list.replaceChildren(...n.items.slice(0, shown).map(x => newsItem(x, seen, dive))); more.hidden = shown >= n.items.length; };
+  more.onclick = () => { shown += 10; draw(); };
+  const refresh = el('button', { class: 'linkbtn', textContent: 'Refresh now', onclick: () => {
+    card.replaceChildren(el('h2', { textContent: 'Latest releases' }), el('div', { class: 'muted', textContent: 'Fetching every source…' }));
+    loadNews(card, j, cards, true); } });
+  const newCount = seen ? n.items.filter(x => x.first_seen > seen).length : 0;
+  card.replaceChildren(el('h2', { textContent: 'Latest releases' }),
+    el('p', { class: 'muted' }, `Pulled from ${ok} of ${n.sources.length} sources (labs, standards, practitioners) when you open this page, at most every few hours; last checked ${n.fetched_at.slice(0, 16).replace('T', ' ')} UTC. ` +
+      'Each post is sorted under the eras it talks about. ' + (seen ? `${newCount} new since your last visit. ` : ''), refresh,
+      failed.length ? el('span', { textContent: ' · not reachable now: ' + failed.join(', ') }) : null),
+    n.items.length ? list : el('div', { class: 'empty', textContent: 'No posts yet. Is the portal online?' }), more);
+  draw();
+  cards.forEach((c, k) => {
+    const id = j.eras[k].id, mine = n.items.filter(x => x.tags.includes(id)).slice(0, 3);
+    c.querySelector('.jnews')?.remove();
+    if (mine.length) c.append(el('div', { class: 'jnews' }, el('div', { class: 'muted', style: 'margin-top:10px', textContent: 'Latest in this era:' }),
+      ...mine.map(x => newsItem(x, seen, dive))));
+  });
+  store.set('sf-news-seen', n.fetched_at);
+}
+async function openExplainer(id) {
+  let x;
+  try { x = await api('/api/explainer?id=' + encodeURIComponent(id)); }
+  catch (e) { $('main').replaceChildren(el('div', { class: 'card' }, el('div', { class: 'empty', textContent: e.message }))); return; }
+  const back = () => el('button', { class: 'linkbtn', textContent: '← Back to AI journey', onclick: openJourney });
+  $('main').replaceChildren(el('section', { class: 'card' },
+    el('div', { class: 'eyebrow' }, el('span', { textContent: 'AI journey · deep dive' })), back(),
+    el('h2', { textContent: x.title }), el('div', { class: 'md', html: md(x.text) }), back()));
+  $('main').scrollTop = 0;
+}
+async function openToday() {
+  state.unit = null; state.view = null;
+  $('chat').replaceChildren(el('div', { class: 'empty', textContent: 'Open a unit to ask the tutor about it. Interview answers are scored on this page.' }));
+  let t, iv, db, rt;
+  try { [t, iv, db, rt] = await Promise.all([api('/api/today'), api('/api/interview'), api('/api/dashboard'), api('/api/route')]); }
+  catch (e) { $('main').replaceChildren(el('div', { class: 'card' }, el('div', { class: 'empty', textContent: e.message }))); return; }
+  const head = el('section', { class: 'card' },
+    el('div', { class: 'eyebrow' }, el('span', { textContent: t.weekday }), el('span', { class: 'chip', textContent: t.kind })),
+    el('h2', { textContent: t.week ? `Week ${t.week} of ${t.week_of}` : 'The year starts Monday 7 December' }),
+    el('div', { class: 'pace' },
+      ...t.pace.map(p => el('div', {}, el('b', { textContent: p.title }), el('span', { textContent: p.current }),
+        el('div', { class: 'muted status-' + p.status, textContent: `${p.done}/${p.total} · ${p.text}` }))),
+      el('div', {}, el('b', { textContent: 'Barclays 7-day plan' }),
+        el('span', { textContent: t.barclays.done ? 'Complete' : `Day ${t.barclays.day} of ${t.barclays.days}: stages ${t.barclays.stages_today.join(', ').toUpperCase()}` }),
+        el('div', { class: 'muted', textContent: 'Its stages also pass AI modules M2, M4–M7, M9' }))),
+    t.plan_found ? null : el('div', { class: 'banner warn', textContent: 'Plan files not found: the year paths need Signalforge/Claude_project_Plan.' }),
+    t.note ? el('div', { class: 'banner warn', textContent: t.note }) : null);
+  const tt = el('table', { class: 'tt' }, el('tbody', {}, ...t.rows.map(r => el('tr', {},
+    el('td', { class: 'time', textContent: r.time }),
+    el('td', {}, el('div', { textContent: r.what }),
+      r.units.length ? el('div', { class: 'links' }, ...r.units.map(unitLink)) : null,
+      r.slot === 'interview' ? el('div', { class: 'links' }, el('button', { class: 'linkbtn', textContent: 'Go to today\u2019s 5 questions ↓', onclick: () => $('drill').scrollIntoView({ behavior: 'smooth' }) })) : null)))));
+  const plan = el('section', { class: 'card' }, el('h2', { textContent: 'Today\u2019s plan' }),
+    el('p', { class: 'muted', textContent: 'From LEARNING_PLAN.md section 3. Each block links the next unit to do; where one unit moves both plans, it says so.' }), tt);
+  $('main').replaceChildren(routeCard(rt), head, dashboardCard(db), plan, drillCard(iv), gatesCard(t.gates, t.week),
+    el('section', { class: 'card' }, el('h2', { textContent: 'Your plan files' }), el('div', { class: 'links' },
+      ...DOCS.slice(4).concat(['BARCLAYS_7_DAY_PLAN.md', 'PLATFORM_TRACK.md']).map(n => el('a', { class: 'linkbtn', href: '/docs/' + n, target: '_blank', rel: 'noopener', textContent: n })))));
+  $('main').scrollTop = 0;
+}
+function fmt(sec) { return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }
+function scoreView(a) {
+  if (a.error) return el('div', { class: 'banner warn', textContent: a.error });
+  const sc = a.score, f = Object.entries(a.fillers || {});
+  return el('div', {}, el('div', { class: 'score' },
+      el('span', { class: 'chip', html: `<b>${sc.total}/10</b>` }),
+      ...['structure', 'evidence', 'clarity', 'brevity', 'ownership'].map(k => el('span', { class: 'chip', textContent: `${k} ${sc[k]}` })),
+      el('span', { class: 'chip', textContent: `${fmt(a.seconds)}` }),
+      f.length ? el('span', { class: 'chip', textContent: 'fillers: ' + f.map(([w, n]) => `${w} ×${n}`).join(', ') }) : null),
+    sc.fix ? el('div', { class: 'banner', html: '<b>One fix:</b> ' + esc(sc.fix) }) : null,
+    sc.better_opening ? el('div', { class: 'muted', style: 'margin-top:6px', textContent: 'A stronger first sentence: ' + sc.better_opening }) : null);
+}
+function drillCard(iv) {
+  const stats = el('div', { class: 'muted' });
+  const showStats = (st) => stats.textContent = `Today ${st.today_done}/5${st.today_avg != null ? ', avg ' + st.today_avg : ''} · this week ${st.week_avg ?? '–'} (target ${st.target}) · streak ${st.streak} day${st.streak === 1 ? '' : 's'} · mocks done ${st.mocks}`;
+  showStats(iv.stats);
+  const qs = iv.questions.map((q, i) => {
+    const saved = iv.answers[String(i)];
+    const box = el('textarea', { value: saved?.text || '', placeholder: 'Answer out loud first. Then type what you said (or a close summary).' });
+    const clock = el('span', { class: 'timer', textContent: `0:00 / ${fmt(q.seconds)}` });
+    let secs = saved?.seconds || 0, timer = null;
+    const tick = () => { clock.textContent = `${fmt(secs)} / ${fmt(q.seconds)}`; clock.classList.toggle('over', secs > q.seconds); };
+    if (saved) tick();
+    const startBtn = el('button', { class: 'btn', textContent: 'Start timer' });
+    startBtn.onclick = () => {
+      if (timer) { clearInterval(timer); timer = null; startBtn.textContent = 'Restart timer'; return; }
+      secs = 0; tick(); timer = setInterval(() => { secs++; tick(); }, 1000); startBtn.textContent = 'Stop';
+    };
+    const out = el('div', {}, saved ? scoreView(saved) : null);
+    const scoreBtn = el('button', { class: 'btn primary', textContent: saved?.score ? 'Score again' : 'Score my answer' });
+    scoreBtn.onclick = async () => {
+      if (timer) { clearInterval(timer); timer = null; startBtn.textContent = 'Restart timer'; }
+      scoreBtn.disabled = true; scoreBtn.textContent = 'Scoring…';
+      try {
+        const r = await api('/api/interview/score', { index: i, answer: box.value, seconds: secs, model: $('model').value });
+        out.replaceChildren(scoreView(r.answer)); showStats(r.stats);
+      } catch (e) { out.replaceChildren(el('div', { class: 'banner bad', textContent: e.message })); }
+      scoreBtn.disabled = false; scoreBtn.textContent = 'Score again';
+    };
+    return el('div', { class: 'q' }, el('div', { class: 'eyebrow' }, el('span', { textContent: `Q${i + 1} · ${q.slot}` }), el('span', { class: 'chip', textContent: `${q.id} · ${q.bank}` })),
+      el('h3', { html: inline(esc(q.text)) }), box, el('div', { class: 'row' }, startBtn, clock, scoreBtn), out);
+  });
+  return el('section', { class: 'card', id: 'drill' },
+    el('h2', { textContent: iv.sunday ? 'Sunday mock interview' : 'Interview drill: 5 questions' }),
+    el('p', { class: 'muted', textContent: 'INTERVIEW_PRACTICE.md: answer out loud and timed, then type it. Scored out of 10 (structure 3, evidence 2, clarity 2, brevity 2, ownership 1) with one fix. Answer first; three points; one number per story.' }),
+    stats, iv.found ? null : el('div', { class: 'banner warn', textContent: 'INTERVIEW_PRACTICE.md not found.' }), ...qs);
+}
+function gatesCard(gates, week) {
+  return el('section', { class: 'card', id: 'gates' }, el('h2', { textContent: 'Job readiness gates' }),
+    el('p', { class: 'muted', textContent: 'CAREER_PLAN.md. Stages are checked from your progress; tick the rest only when there is proof.' }),
+    ...gates.map(g => {
+      const status = g.passed ? 'Passed' : g.weeks_left >= 0 ? `${g.weeks_left} weeks to target (week ${g.week})` : `${-g.weeks_left} weeks past target`;
+      return el('div', { class: 'gate' }, el('h3', { textContent: `${g.title}${g.passed ? ' ✓' : ''}` }),
+        el('div', { class: 'muted', textContent: status + (g.stages_total ? ` · stages ${g.stages_done}/${g.stages_total}` : '') + (g.mocks ? ` · mock interviews ${g.mocks_done}/${g.mocks}` : '') }),
+        g.stages_total ? el('div', { class: 'bar', html: `<i style="width:${(100 * g.stages_done / g.stages_total).toFixed(1)}%"></i>` }) : null,
+        g.missing.length ? el('div', { class: 'muted', textContent: 'Next: ' + g.missing.join(' · ') + (g.stages_total - g.stages_done > g.missing.length ? ' …' : '') }) : null,
+        ...g.items.map((it, k) => {
+          const cb = el('input', { type: 'checkbox', checked: g.ticked[k] });
+          cb.onchange = () => { g.ticked[k] = cb.checked; api('/api/gates/save', { gate: g.id, ticked: g.ticked }).catch(e => alert(e.message)); };
+          return el('label', {}, cb, el('span', { textContent: it }));
+        }));
+    }));
+}
+
+// ---- unit renderers ---------------------------------------------------------------------------------------
+function renderUnit() {
+  const v = state.view, { s } = findUnit(state.unit);
+  const card = el('section', { class: 'card' }, ...header(v, s));
+  const renderers = { lesson: renderLesson, code: renderCode, quiz: renderQuiz, task: renderTask, maths: renderPractice, drill: renderPractice };
+  renderers[v.kind](card, v);
+  $('main').replaceChildren(card);
+}
+
+function renderLesson(card, v) {
+  const fb = el('div');
+  card.append(el('div', { class: 'md', html: md(v.body) }),
+    el('div', { class: 'row' }, el('button', { class: 'btn primary', textContent: v.done ? 'Read ✓' : 'Mark as read', disabled: v.done, onclick: async () => {
+      await api('/api/lesson/done', { unit: v.id }); fb.replaceChildren(doneBanner(await afterProgress('Lesson done.'))); } })), fb);
+  if (v.done) fb.append(doneBanner('Already read.'));
+}
+
+function renderCode(card, v) {
+  const editor = el('textarea', { class: 'editor', value: v.code, spellcheck: false, 'aria-label': 'Your code' });
+  editor.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') { e.preventDefault(); const p = editor.selectionStart; editor.setRangeText('    ', p, editor.selectionEnd, 'end'); }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+  });
+  const out = el('div'), refBox = el('div');
+  const refBtn = el('button', { class: 'btn', textContent: 'Show a reference solution', disabled: !v.runs && !v.done });
+  async function run() {
+    runBtn.disabled = true; runBtn.textContent = 'Running tests…';
+    try {
+      const r = await api('/api/code/run', { unit: v.id, code: editor.value });
+      state.output = r.output; refBtn.disabled = false;
+      let ok = null;
+      if (r.passed && r.done) ok = doneBanner(await afterProgress('All tests pass.'));
+      else if (r.passed) ok = el('div', { class: 'banner', textContent: 'Step 1 done: all tests pass. Now step 2 below: build it as a proper project and check it.' });
+      out.replaceChildren(ok || el('div', { class: 'banner bad', textContent: `Not yet: ${r.summary}. Read the first failure below, or ask the tutor for a hint.` }),
+        el('pre', { class: 'output', textContent: r.output }));
+    } catch (e) { out.replaceChildren(el('div', { class: 'banner bad', textContent: e.message })); }
+    runBtn.disabled = false; runBtn.textContent = 'Run tests';
+  }
+  const runBtn = el('button', { class: 'btn primary', textContent: 'Run tests', onclick: run });
+  refBtn.onclick = async () => {
+    const r = await api('/api/code/reference', { unit: v.id });
+    refBox.replaceChildren(el('div', { class: 'banner warn', textContent: 'A reference solution. Read it, close it, then write your own version from memory: that is what makes it stick.' }),
+      el('pre', { class: 'output', textContent: r.reference }));
+  };
+  card.append(el('div', { class: 'md', html: md(v.body) }), editor,
+    el('div', { class: 'row' }, runBtn, el('button', { class: 'btn', textContent: 'Reset to starter', onclick: () => { if (confirm('Replace your code with the starter?')) editor.value = v.starter; } }),
+      refBtn, el('span', { class: 'muted', textContent: 'Ctrl+Enter runs the tests' })),
+    el('details', {}, el('summary', { textContent: 'View the tests your code must pass' }), el('pre', { class: 'output', textContent: v.tests })), out, refBox);
+  state.codeEditor = editor;
+  if (v.done) out.append(doneBanner('Already passed. Run again any time.'));
+  if (v.project?.required) card.append(projectStep(v));
+  if (v.ship?.required) card.append(shipStep(v));
+}
+
+function checkList(checks) {
+  return el('ul', { class: 'checks' }, ...checks.map(c => el('li', { class: c.ok ? 'ok' : 'no' },
+    el('span', { class: 'mark', textContent: c.ok ? '✓' : '✗' }), el('span', { textContent: c.name + (c.level > 1 ? ` (level ${c.level})` : '') }),
+    c.detail ? el('span', { class: 'detail', textContent: c.detail }) : null)));
+}
+function shipStep(v) {
+  const sh = v.ship;
+  const areas = sh.areas.map(a => {
+    const res = el('div');
+    const show = async (r, note) => {
+      const ev = Object.entries(r.evidence || {}).filter(([k]) => !['at', 'image'].includes(k)).map(([k, x]) => `${k}: ${x}`).join(' · ');
+      const parts = [r.ok ? (r.done ? doneBanner(await afterProgress(`${a.title} done. Exercise complete.`)) : el('div', { class: 'banner', textContent: `${a.title} step done.` }))
+        : el('div', { class: 'banner bad', textContent: 'Not yet: ' + (r.need.length ? r.need.join('; ') : 'fix the first ✗ below.') })];
+      if (note) parts.unshift(note);
+      parts.push(checkList(r.checks));
+      if (ev) parts.push(el('div', { class: 'muted', textContent: 'From your last run: ' + ev }));
+      if (r.diagnosis && !r.diagnosis.passed) parts.push(diagnoseForm(a, r.diagnosis));
+      res.replaceChildren(...parts);
+    };
+    const diagnoseForm = (area, d) => {
+      if (!d.started) return el('div', { class: 'muted', textContent: `Then break it on purpose: ${area.break}` });
+      const how = el('textarea', { placeholder: 'Which command showed you the cause, and what did it say?' });
+      const opts = d.options.map(o => el('label', {}, el('input', { type: 'radio', name: 'diag-' + area.id, value: o.id }), el('span', { textContent: o.label })));
+      const btn = el('button', { class: 'btn primary', textContent: 'Submit my diagnosis' });
+      btn.onclick = async () => {
+        const choice = opts.map(l => l.querySelector('input')).find(i => i.checked)?.value;
+        if (!choice) return alert('Choose a cause first.');
+        try {
+          const r = await api('/api/ship/diagnose', { unit: v.id, area: area.id, choice, how: how.value });
+          await show(r, el('div', { class: 'banner ' + (r.correct ? '' : 'warn'), textContent: r.correct ? 'Correct diagnosis.' : 'Not that one. ' + r.hint }));
+        } catch (e) { alert(e.message); }
+      };
+      return el('div', { class: 'diag' }, el('b', { textContent: 'What broke? ' }), el('span', { class: 'muted', textContent: '(the broken copy is running now)' }), ...opts, how, el('div', { class: 'row' }, btn));
+    };
+    const checkBtn = el('button', { class: 'btn primary', textContent: 'Check ' + a.title });
+    checkBtn.onclick = async () => {
+      checkBtn.disabled = true;
+      try { await show(await api('/api/ship/check', { unit: v.id, area: a.id })); }
+      catch (e) { res.replaceChildren(el('div', { class: 'banner bad', textContent: e.message })); }
+      checkBtn.disabled = false;
+    };
+    return el('div', { class: 'ship-area' },
+      el('h4', { html: (a.done ? ICON.done : ICON.todo) + ' ' }, el('span', { textContent: `${a.title}: ${a.focus}` })),
+      el('div', { class: 'muted', textContent: 'New at this level: ' + a.new }),
+      el('div', { class: 'muted', textContent: 'You write: ' + a.files }),
+      el('div', {}, el('span', { class: 'cmd', textContent: a.run })),
+      a.break ? el('div', {}, el('span', { class: 'cmd', textContent: a.break })) : null,
+      el('div', { class: 'row' }, checkBtn, a.id === 'gcp' ? el('button', { class: 'btn', textContent: 'Tutor: review my GCP.md', onclick: () => ask('review') }) : null), res);
+  });
+  return el('div', { class: 'step' },
+    el('h3', { textContent: `Step 3: ship it (level ${sh.level} of 12)` }),
+    el('div', { class: 'md', html: md(`Package it, run it on Kubernetes, and explain how it would run on Google Cloud. Run the commands from the repo root in Git Bash; they build and deploy on **your** machine (the portal has no Docker access, by design) and leave evidence for the **Check** buttons. Containers and Kubernetes each end with a **broken copy** for you to diagnose. The guide, with templates: [PLATFORM_TRACK.md](PLATFORM_TRACK.md). Clean up with \`${sh.clean}\`.`) }),
+    el('div', { class: 'ship' }, ...areas));
+}
+
+function projectStep(v) {
+  const pj = v.project, res = el('div');
+  const checkBtn = el('button', { class: 'btn primary', textContent: 'Check my project' });
+  checkBtn.onclick = async () => {
+    checkBtn.disabled = true; checkBtn.textContent = 'Checking…';
+    try {
+      const r = await api('/api/project/check', { unit: v.id });
+      state.output = r.output;
+      const list = el('ul', { class: 'checks' }, ...r.checks.map(c => el('li', { class: c.ok ? 'ok' : 'no' },
+        el('span', { class: 'mark', textContent: c.ok ? '✓' : '✗' }), el('span', { textContent: c.name }),
+        c.detail ? el('span', { class: 'detail', textContent: c.detail }) : null)));
+      res.replaceChildren(r.ok ? doneBanner(await afterProgress('Project checks pass. Unit complete.'))
+        : el('div', { class: 'banner bad', textContent: 'Not yet. Fix the first ✗ below, then check again.' }),
+        list, r.output ? el('details', {}, el('summary', { textContent: 'Test output' }), el('pre', { class: 'output', textContent: r.output })) : '');
+    } catch (e) { res.replaceChildren(el('div', { class: 'banner bad', textContent: e.message })); }
+    checkBtn.disabled = false; checkBtn.textContent = 'Check my project';
+  };
+  const deps = pj.dependencies.length ? `It imports **${pj.dependencies.join(', ')}**, so those go in \`dependencies\` and get installed in the venv.` : 'It needs no third-party libraries: `dependencies = []`.';
+  return el('div', { class: 'step' },
+    el('h3', { textContent: 'Step 2: build it as a proper project' }),
+    el('div', { class: 'md', html: md(`Every exercise also lives in its own project folder that **you create by hand**: \`${pj.path}\`. The unit completes when the checker passes it. ${deps}
+
+\`\`\`
+${pj.tree}
+\`\`\`
+
+In Git Bash, from \`Signalforge/learning\`: make the folder, create the venv, write the files, then \`pip install -e ".[dev]"\` and \`pytest\`. Stuck? Look at \`learning/error-rate\` (your first project) or ask the tutor. Try it from memory first.`) }),
+    pj.root_found ? null : el('div', { class: 'banner warn', textContent: 'The portal cannot see the learning folder. Restart it with: make sf-portal-up' }),
+    el('details', {}, el('summary', { textContent: `tests/test_core.py for this project (imports from ${pj.package}.core)` }), el('pre', { class: 'output', textContent: pj.tests })),
+    el('div', { class: 'row' }, checkBtn, v.project_ok ? el('span', { class: 'muted', textContent: 'Passed before ✓' }) : null), res);
+}
+
+function renderQuiz(card, v) {
+  const picks = v.questions.map(() => null);
+  const qs = v.questions.map((q, i) => el('div', { class: 'q' }, el('div', { class: 'text', html: inline(esc(`${i + 1}. ${q.text}`)) }),
+    ...q.options.map((o, j) => el('label', { class: 'opt' },
+      el('input', { type: 'radio', name: `q${i}`, value: j, onchange: () => { picks[i] = j; } }), el('span', { html: inline(esc(o)) }))),
+    el('div', { class: 'why' })));
+  const out = el('div');
+  const submit = el('button', { class: 'btn primary', textContent: 'Submit answers', onclick: async () => {
+    if (picks.some(p => p === null) && !confirm('Some questions are unanswered. Submit anyway?')) return;
+    const r = await api('/api/quiz/submit', { unit: v.id, answers: picks });
+    r.results.forEach((res, i) => {
+      qs[i].querySelectorAll('.opt').forEach((o, j) => { o.classList.toggle('right', j === res.answer); o.classList.toggle('wrong', j === picks[i] && !res.correct); });
+      qs[i].querySelector('.why').replaceChildren(el('span', { html: (res.correct ? ICON.right : ICON.wrong) + ' ' + inline(esc(res.why)) }));
+    });
+    const msg = r.passed ? await afterProgress(`Score ${r.score}%. Passed.`) : null;
+    out.replaceChildren(r.passed ? doneBanner(msg) : el('div', { class: 'banner bad', textContent: `Score ${r.score}%. You need ${r.pass_pct}%. Read the explanations, ask the tutor about what you missed, then retry.` }),
+      el('div', { class: 'row' }, el('button', { class: 'btn', textContent: 'Retry the quiz', onclick: () => renderUnit() })));
+  } });
+  card.append(el('p', { class: 'muted', textContent: `Pass mark ${v.pass_pct}%.${v.best != null ? ` Your best: ${v.best}%.` : ''} The tutor won't tell you answers before you submit.` }),
+    ...qs, el('div', { class: 'row' }, submit), out);
+}
+
+function renderTask(card, v) {
+  const boxes = v.items.map((item, i) => el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: v.ticked[i] }), el('span', { textContent: item })));
+  const notes = el('textarea', { class: 'notes', value: v.notes, placeholder: 'Notes, links, your numbers, or a STAR story. Ask the tutor to review them.' });
+  state.notesBox = notes;
+  const out = el('div');
+  card.append(el('div', { class: 'md', html: md(v.body) }), ...boxes, el('label', { textContent: 'Notes', style: 'font-weight:600;display:block;margin-top:10px' }), notes,
+    el('div', { class: 'row' }, el('button', { class: 'btn primary', textContent: 'Save', onclick: async () => {
+      const r = await api('/api/task/save', { unit: v.id, ticked: boxes.map(b => b.querySelector('input').checked), notes: notes.value });
+      out.replaceChildren(r.done ? doneBanner(await afterProgress('Task complete.')) : el('div', { class: 'banner warn', textContent: 'Saved. Tick every item when it is genuinely done.' }));
+    } }), el('button', { class: 'btn', textContent: 'Tutor feedback on my notes', onclick: () => ask('review') })), out);
+  if (v.done) out.append(doneBanner('Task complete.'));
+}
+
+function renderPractice(card, v) {
+  if (v.kind === 'maths') {
+    const l = v.lesson, p = v.progress;
+    card.append(el('div', { class: 'eyebrow' }, el('span', { class: 'chip', textContent: l.level }), el('span', { textContent: `Used in SignalForge sessions ${l.sessions}` })),
+      el('div', { class: 'md', html: l.explain.split('\n\n').map(x => `<p>${inline(esc(x))}</p>`).join('') }),
+      el('div', { class: 'example' }, el('b', { textContent: 'Worked example: ' }), l.example),
+      el('p', { class: 'muted', textContent: p?.mastered ? `Mastered (${p.solved} solved).` : `Streak ${p?.streak || 0} of ${state.ov.mastery_streak}: solve ${state.ov.mastery_streak} in a row without "Show solution" to master it.` }));
+  } else {
+    const s = v.session;
+    card.append(el('p', {}, el('b', { textContent: `Session ${s.number}` }), ` · ${s.phase_title}${s.assessment ? ' · closed-notes assessment' : ''}`),
+      el('ul', {}, el('li', { textContent: `Maths: ${s.maths}` }), el('li', { textContent: `Engineering: ${s.engineering}` }), el('li', { textContent: `Architecture: ${s.architecture}` }),
+        s.lab ? el('li', { textContent: `Live lab: ${s.lab}` }) : null),
+      el('p', { class: 'muted', textContent: 'Solve the exercise without "Show solution" to complete this session. For the full session with derivations and the architecture defense, use the Claude tutor: make sf-chat.' }));
+  }
+  const box = el('div');
+  card.append(box);
+  newProblem(box, v);
+}
+
+async function newProblem(box, v) {
+  const prob = state.problem = await api(`/api/problem?unit=${encodeURIComponent(v.id)}`);
+  const parts = prob.parts.map((p, i) => el('div', { class: 'part', dataset: { part: p.part } },
+    el('label', { htmlFor: `pv${i}`, textContent: `${i + 1}. ${p.ask}` }),
+    el('div', { class: 'inputs' }, el('input', { id: `pv${i}`, class: 'value', placeholder: 'number', autocomplete: 'off' }),
+      el('input', { class: 'unit', placeholder: 'unit', autocomplete: 'off', 'aria-label': 'unit' })), el('div', { class: 'result' })));
+  const out = el('div');
+  const check = async () => {
+    const answers = parts.map(row => ({ part: row.dataset.part, value: row.querySelector('.value').value, unit: row.querySelector('.unit').value }));
+    const r = await api('/api/problem/check', { pid: prob.pid, answers });
+    for (const res of r.results) {
+      const row = parts.find(x => x.dataset.part === res.part).querySelector('.result');
+      const kind = res.correct ? 'right' : res.value_correct ? 'partial' : 'wrong';
+      const msg = res.correct ? 'Correct' + (res.note ? ` (${res.note})` : '') : (res.value_correct ? 'Number right, but ' : 'Not yet: ') + (res.note || 'check the units');
+      row.replaceChildren(el('span', { html: ICON[kind] }), el('span', { textContent: msg + (res.expected && !res.correct ? `. Expected ${res.expected}.` : '') }));
+    }
+    if (r.all_correct) out.replaceChildren(r.done ? doneBanner(await afterProgress('All correct.')) :
+      el('div', { class: 'banner', textContent: 'All correct. Take another problem to build the streak.' }));
+  };
+  box.replaceChildren(el('div', { class: 'eyebrow' }, el('span', { class: 'chip', textContent: 'SYNTHETIC', title: `seed ${prob.seed}` }), el('span', { textContent: 'Try it yourself first' })),
+    el('div', { class: 'prompt', textContent: prob.prompt }), ...parts,
+    el('div', { class: 'row' }, el('button', { class: 'btn primary', textContent: 'Check answers', onclick: check }),
+      el('button', { class: 'btn', textContent: 'Show solution', onclick: async () => {
+        const r = await api('/api/problem/solution', { pid: prob.pid });
+        out.replaceChildren(el('div', { class: 'banner warn' }, el('b', { textContent: 'Solution (this one won’t count towards completion)' }),
+          el('ol', {}, ...r.steps.map(s => el('li', { textContent: s }))), el('div', { class: 'muted', textContent: r.answers.map(a => `${a.part} = ${a.value}`).join(' · ') })));
+        await refresh();
+      } }),
+      el('button', { class: 'btn', textContent: 'New problem', onclick: () => newProblem(box, v) })), out);
+  box.onkeydown = (e) => { if (e.key === 'Enter' && e.target.closest('.inputs')) { e.preventDefault(); check(); } };
+}
+
+// ---- tutor ------------------------------------------------------------------------------------------------
+async function ask(mode, message = '') {
+  if (state.busy || !state.unit) return;
+  const chat = $('chat');
+  chat.querySelector('.empty')?.remove();
+  const shown = { hint: 'A hint, please.', explain: 'Explain this differently.', review: 'Please review my work.', interview: 'Interview me on this.' }[mode] || message;
+  chat.append(el('div', { class: 'msg user', textContent: shown }));
+  const bubble = el('div', { class: 'msg assistant pending' });
+  chat.append(bubble); chat.scrollTop = chat.scrollHeight;
+  state.busy = true; document.querySelectorAll('.compose .btn, #ask').forEach(x => x.disabled = true);
+  let text = '';
+  try {
+    const res = await fetch('/api/tutor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      unit: state.unit, mode, message, model: $('model').value, history: state.history, pid: state.problem?.pid,
+      code: state.view?.kind === 'code' ? state.codeEditor?.value || '' : '', output: state.output,
+      notes: state.view?.kind === 'task' ? state.notesBox?.value || '' : '' }) });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    for (;;) { const { value, done } = await reader.read(); if (done) break; text += dec.decode(value, { stream: true }); bubble.innerHTML = chatMd(text); chat.scrollTop = chat.scrollHeight; }
+  } catch (e) { text += `\n\n[Tutor unavailable: ${e.message}]`; }
+  bubble.classList.remove('pending'); bubble.innerHTML = chatMd(text || '[no reply]');
+  state.history.push({ role: 'user', content: shown }, { role: 'assistant', content: text });
+  state.busy = false; document.querySelectorAll('.compose .btn, #ask').forEach(x => x.disabled = false);
+}
+
+async function loadModels() {
+  const m = await api('/api/models').catch(e => ({ ok: false, error: e.message, models: [] }));
+  $('ollama').querySelector('.dot').className = 'dot ' + (m.ok ? 'ok' : 'bad');
+  $('ollama-text').textContent = m.ok ? 'Tutor: Ollama' : 'Tutor offline: checking still works';
+  $('ollama').title = m.error || '';
+  const sel = $('model'), saved = store.get('sf-model');
+  sel.hidden = !m.ok;
+  sel.replaceChildren(...m.models.map(n => el('option', { value: n, textContent: n, selected: n === (m.models.includes(saved) ? saved : m.default) })));
+  sel.onchange = () => store.set('sf-model', sel.value);
+}
+
+$('continue').title = 'Open the next step of your route';
+$('continue').onclick = async () => {
+  try { const r = await api('/api/route'); if (r.next && !r.next.locked) { openUnit(r.next.unit); return; } } catch {}
+  const n = (onToday() || state.path === JOURNEY) ? state.ov.paths.map(nextUnit).find(Boolean) : nextUnit(curPath()); if (n) openUnit(n);
+};
+document.querySelectorAll('.quick [data-mode]').forEach(b => b.onclick = () => ask(b.dataset.mode));
+$('ask-form').onsubmit = (e) => { e.preventDefault(); const t = $('ask').value.trim(); if (t) { $('ask').value = ''; ask('chat', t); } };
+
+(async () => {
+  try {
+    await refresh();
+    if (onToday()) { await openToday(); loadModels(); return; }
+    if (state.path === JOURNEY) { await openJourney(); loadModels(); return; }
+    const saved = store.get('sf-unit');
+    const start = saved && findUnit(saved) && findUnit(saved).s.unlocked ? saved : nextUnit(curPath());
+    if (start) await openUnit(start);
+  } catch (e) { $('main').replaceChildren(el('div', { class: 'card' }, el('div', { class: 'empty', textContent: `Couldn't load: ${e.message}` }))); }
+  loadModels();
+})();
+</script>
+</body>
+</html>

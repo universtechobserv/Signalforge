@@ -1,0 +1,20 @@
+# The project's ID card: name, Python version, what it depends on, how to run it.
+[project]
+name = "error-rate"
+version = "0.1.0"
+description = "Read an access log and say whether the error-rate SLO is breached"
+requires-python = ">=3.12"
+dependencies = []                 # libraries the code needs to RUN (none yet)
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]               # libraries only needed while DEVELOPING
+
+[project.scripts]
+error-rate = "error_rate.cli:main"   # after install, typing `error-rate` runs main()
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
