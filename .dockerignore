@@ -1,0 +1,12 @@
+data/
+sessions/
+lab/
+tests/
+progress.json
+PROGRESS.md
+**/__pycache__/
+*.txt
+!requirements-portal.txt
+# personal plan files (and the CV) are mounted at run time, never baked into the image
+Claude_project_Plan/
+learning/

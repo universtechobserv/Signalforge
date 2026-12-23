@@ -1,0 +1,19 @@
+services:
+  portal:
+    build: .
+    image: signalforge-portal:dev
+    container_name: signalforge-portal
+    ports:
+      - "127.0.0.1:8088:8088"     # localhost only: the portal executes code typed into it
+    environment:
+      OLLAMA_URL: http://host.docker.internal:11434   # Ollama running on the host
+      SIGNALFORGE_PROJECTS: /learning                 # where the portal looks for your project folders
+    extra_hosts:
+      - "host.docker.internal:host-gateway"           # makes the line above work on Linux too
+    volumes:
+      - ./data:/data              # progress.json lives here and survives rebuilds
+      - ./learning:/learning:ro   # your hand-built exercise projects: the portal only reads and tests them
+      - ./Claude_project_Plan:/app/Claude_project_Plan:ro   # the one-year plan files: edit them on disk, restart the portal
+    mem_limit: 1g
+    cpus: 2
+    restart: unless-stopped
