@@ -76,15 +76,42 @@ My practice code is in `Signalforge/excercise/`:
 - `src/p1_first`, `p2_second`, `p3_third`: chapter practice
 - `daily.py`: writes a new daily Chapter 2 drill file to `src/daily/` (units, bits/bytes, 1024, time); it levels up after 3 clean days
 
-## 4. Where I am now (21 December 2026)
+## 4. Where I am now (24 December 2026, travelling with my laptop)
 
-- Python first: **chapters 1 to 4 passed** (I opened the reference solutions for those). **Next: chapter 5, lists and for loops.**
+**Portal status (Python First):**
+- Chapters **1 to 9 passed**, chapter 10 lesson read; **chapter 10 exercise not done**.
+- ⚠️ **I opened the reference answer for every exercise, chapters 1 to 9.** Passed is not the same as learned. The job now is to rewrite each one **from memory, without the reference**.
+- `learning/p9-calculator/` is built as a full project (venv, pyproject, src/, tests). Claude built it on 22 Dec at my request, so I still owe that setup drill myself.
 - Barclays: B1 quiz done. Maths for AI: Phase 0 lesson done.
-- No project-step folders or job gates complete yet.
-- 21 Dec practice session: chapter 1–2 concepts reviewed (`//` and `%` as long division, units: bits/bytes, decimal vs binary). Still open: tidy `p2_second/practice2.py`, then `p3_third` (practice3, the `input()` calculator, not started). Reference chart: the **Units chart** button in the portal header (http://localhost:8088/guides/units).
-- **Next, in my order:** finish p3 → one exercise on my own → portal chapters 5–10 → one program hosted on Kubernetes installed on my **VMware** lab → the same on **GCP** with **CI/CD** and **GitHub** → **HashiCorp Vault** so every credential given to AI comes from Vault.
-- **Go slowly:** one idea at a time, using numbers from my own file. Keep a "questions for later" list so side questions don't take over.
-- December sprint days: 19 to 31 December.
+
+**Open practice jobs, in order:**
+1. **p9 explain-back** (3 answers in my own words):
+   - what `-e` in `pip install -e ".[dev]"` means, and why it lets the tests import `p9_calculator.core`
+   - why `parse_number` catches a `ValueError` and then raises a new one
+   - why raising beats printing for the person on call
+2. **`excercise/src/p2_second/practice2.py`:**
+   - line 26: rewrite using the variables, no numbers typed in
+   - add `mib`
+   - make the printed lines match the targets
+   - remove the `#` from the check block (that restores it, it doesn't edit it) until it prints "All correct"
+3. **`p3_third`:** practice2 Part E (prompt hardcodes 2, uses `lower_name`, never printed), then practice3 (the `input()` calculator).
+4. **Rewrite chapters 5 to 9 from memory**, one a day, no reference, then the chapter 10 exercise.
+5. **One exercise of my own**, then the platform track.
+
+**Every day:**
+- **5-minute project setup from memory** (section 4a). It's my rep, not Claude's.
+- **One observability concept** in my own words, tool-agnostic (section 2, pillars).
+- **Always give the "why"**, not just the option number. Claude 101 quiz answers so far: CLAUDE.md is read every session; a full context window gets compacted; an agent is AI that acts toward a goal in a loop. Owed: one sentence on chatbot vs agent.
+
+**Platform (built by Claude, parked while I travel; it runs on my home PC only):**
+- Red Hat 9.3 kubeadm cluster on VMware (rh-cp1/w1/w2)
+- Headlamp and Rancher
+- Jenkins and Vault on Docker Desktop; Jenkins deploys to namespace `apps`, smoke test passed
+- Next when home: GitHub token through Vault → first app pipeline (test → build → push → deploy). GCP waits on a card that allows automatic payments.
+
+**Rules:**
+- **Go slowly:** one idea at a time, using numbers from my own files. Keep a "questions for later" list.
+- **Stay on the path:** Python → pipelines → containers/Kubernetes → GCP → AI. When I drift, bring me back.
 
 ## 4a. The 2-month daily sprint (21 December 2026 to 21 February 2027)
 
